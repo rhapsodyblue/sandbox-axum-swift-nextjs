@@ -37,7 +37,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.textFields["task_title"].tap()
         app.textFields["task_title"].typeText("Audit me")
         try audit("create form")
-        app.navigationBars["Create a task"].buttons["Create task"].tap()
+        app.buttons["task_submit"].tap()
 
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
         try audit("details")
@@ -77,7 +77,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
         guard let element = issue.element, element.exists else { return false }
         // Navigation bar titles and toolbar buttons (glass) are drawn by the system.
-        if app.navigationBars.allElementsBoundByIndex.contains(where: { $0.frame.contains(element.frame) }) {
+        let systemBars = app.navigationBars.allElementsBoundByIndex + app.toolbars.allElementsBoundByIndex
+        if systemBars.contains(where: { $0.frame.contains(element.frame) }) {
             return true
         }
         // Single-line text fields scroll horizontally; the audit reports the

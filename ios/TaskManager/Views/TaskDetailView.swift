@@ -17,6 +17,24 @@ struct TaskDetailView: View {
         content
             .navigationTitle(model.task?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
+            // Actions sit in the bottom toolbar, within reach of the thumb; the
+            // spacer keeps Delete away from Edit task.
+            .toolbar {
+                if let task = model.task {
+                    ToolbarItem(placement: .bottomBar) {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            pendingDeletion = task
+                        }
+                        .accessibilityLabel("Delete \(task.title)")
+                        .disabled(model.isDeleting)
+                    }
+                    ToolbarSpacer(.flexible, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) {
+                        Button("Edit task", systemImage: "pencil") { isEditing = true }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
             .task { await model.load() }
             .sheet(isPresented: $isEditing) {
                 if let task = model.task {
@@ -65,20 +83,6 @@ struct TaskDetailView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("task_detail_description")
-                Divider()
-                HStack {
-                    Spacer()
-                    Button("Delete", systemImage: "trash", role: .destructive) {
-                        pendingDeletion = task
-                    }
-                    // Prominent: red text on a light button fails the contrast audit.
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
-                    .accessibilityLabel("Delete \(task.title)")
-                    .disabled(model.isDeleting)
-                    Button("Edit task") { isEditing = true }
-                        .buttonStyle(.borderedProminent)
-                }
             }
             .padding()
             .frame(maxWidth: 640, alignment: .leading)

@@ -59,12 +59,12 @@ final class TaskFlowUITests: XCTestCase {
         let createBar = app.navigationBars["Create a task"]
         XCTAssertTrue(createBar.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["task_status"].exists, "status is only editable after creating")
-        createBar.buttons["Create task"].tap()
+        app.buttons["task_submit"].tap()
         XCTAssertTrue(app.staticTexts["Title is required"].waitForExistence(timeout: 5))
 
         enter("  Prepare project proposal  ", into: app.textFields["task_title"])
         enter("Outline and budget", into: descriptionField)
-        createBar.buttons["Create task"].tap()
+        app.buttons["task_submit"].tap()
 
         // The new task's details are shown (title trimmed).
         let detailTitle = app.staticTexts["task_detail_title"]
@@ -81,7 +81,7 @@ final class TaskFlowUITests: XCTestCase {
         enter("", into: descriptionField, replacing: true)
         app.buttons["task_status"].tap()
         app.buttons["In progress"].firstMatch.tap()
-        editBar.buttons["Save changes"].tap()
+        app.buttons["task_submit"].tap()
 
         XCTAssertTrue(app.staticTexts["Status: In progress"].waitForExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Send project proposal")
@@ -124,11 +124,11 @@ final class TaskFlowUITests: XCTestCase {
     }
 
     fileprivate func createTask(_ title: String) {
-        app.navigationBars["Tasks"].buttons["New task"].tap()
+        app.buttons["New task"].tap()
         let bar = app.navigationBars["Create a task"]
         XCTAssertTrue(bar.waitForExistence(timeout: 5))
         enter(title, into: app.textFields["task_title"])
-        bar.buttons["Create task"].tap()
+        app.buttons["task_submit"].tap()
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
     }
 }

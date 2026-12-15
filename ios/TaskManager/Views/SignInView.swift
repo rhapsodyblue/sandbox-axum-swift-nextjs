@@ -47,19 +47,26 @@ struct SignInView: View {
                             .accessibilityIdentifier("sign_in_password")
                     }
                 }
-
-                Button(action: signIn) {
-                    Text(session.isSigningIn ? "Logging in…" : "Log in")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(session.isSigningIn)
-                .accessibilityIdentifier("sign_in_submit")
             }
             .padding(24)
             .frame(maxWidth: 420)
             .frame(maxWidth: .infinity)
+        }
+        // Log in is pinned to the bottom, within reach of the thumb; it rides
+        // above the keyboard while typing.
+        .safeAreaBar(edge: .bottom) {
+            Button(action: signIn) {
+                Text(session.isSigningIn ? "Logging in…" : "Log in")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .disabled(session.isSigningIn)
+            .accessibilityIdentifier("sign_in_submit")
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 420)
+            .padding(.bottom, 8)
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusedField = .email }

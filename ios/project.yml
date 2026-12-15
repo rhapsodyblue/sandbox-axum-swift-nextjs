@@ -4,7 +4,7 @@ name: TaskManager
 options:
   bundleIdPrefix: com.example.sandboxswiftaxum
   deploymentTarget:
-    iOS: "18.0"
+    iOS: "26.0"
   createIntermediateGroups: true
   developmentLanguage: en
 settings:
