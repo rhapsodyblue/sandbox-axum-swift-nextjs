@@ -78,8 +78,11 @@ struct SignInView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: "checkmark")
-                .font(.title2.bold())
+            // The shared design system's AppMark symbol (Lucide's "mountain"), not an
+            // SF Symbol, so the mark matches the web apps.
+            Image("AppMark")
+                .resizable()
+                .frame(width: 22, height: 22)
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
                 .background(Brand.gradient, in: .rect(cornerRadius: 12))
