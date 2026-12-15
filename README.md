@@ -123,6 +123,20 @@ cd ios/Packages/TaskKit && swift test
 
 The UI tests launch the app with `-ui-testing-in-memory-api`, so they need no API server (the in-memory sign-in knows the development users).
 
+### Localization
+
+Texts are in `ios/TaskManager/Resources/Localizable.xcstrings` (English
+source, Japanese translation). To see the app in Japanese, run it with the
+launch arguments `-AppleLanguages (ja) -AppleLocale ja_JP` (Xcode: Edit Scheme
+→ Run → Arguments, or App Language "Japanese" under Options). To list strings
+that lack a Japanese translation, export the localizations and look for units
+without a `<target>` in `build/Localizations/ja.xcloc/Localized Contents/ja.xliff`
+(`CFBundleDisplayName` / `CFBundleName` stay English on purpose):
+
+```sh
+cd ios && xcodebuild -exportLocalizations -project TaskManager.xcodeproj -scheme TaskManager -localizationPath build/Localizations -exportLanguage ja -derivedDataPath build/DerivedData
+```
+
 ## Code checks
 
 CI (`.github/workflows/ci.yml`) runs only when started from the Actions tab

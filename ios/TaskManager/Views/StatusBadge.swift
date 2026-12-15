@@ -6,13 +6,13 @@ struct StatusBadge: View {
     let status: TaskStatus
 
     var body: some View {
-        Text(status.label)
+        Text(status.localizedLabel)
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(color)
             .background(color.opacity(0.14), in: Capsule())
-            .accessibilityLabel("Status: \(status.label)")
+            .accessibilityLabel("Status: \(status.localizedLabel)")
     }
 
     private var color: Color {

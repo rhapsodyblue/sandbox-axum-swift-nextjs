@@ -22,7 +22,8 @@ A task management demo with the same CRUD features and a similar (simple) UI as 
 | 2 | SwiftUI CRUD app against the Phase 1 API | Done |
 | 3 | Self-issued authentication (email + password) on both sides, task ownership, admin role | Done |
 | 4 | CI, Git hooks, accessibility, docs | Done |
-| 5 (optional) | Sign in with Apple, passkeys | |
+| 5 | Japanese localization, Privacy Manifest | Done |
+| 6 (optional) | Sign in with Apple, passkeys | |
 
 Specs shared with the other sandboxes:
 
@@ -154,6 +155,7 @@ Toasty (`=0.11.0`, features `postgresql`, `migration`, `jiff`) is the ORM. It is
   - `Tests/TaskKitTests/`: Swift Testing. `HTTPTaskAPITests` stubs `URLProtocol` (serialized, and the only suite using the stub, because it is global; HTTP auth tests live there too). `AuthTests` drives `TokenVault` with a hand-moved clock and `AuthSession` with the in-memory APIs.
 - `TaskManager/`: `TaskManagerApp` builds the services (`-ui-testing-in-memory-api` → in-memory auth, task API, and token storage; otherwise HTTP and the Keychain) and refreshes the user (role) at launch. `Views/` holds `RootView` (the sign-in screen, or a `NavigationStack` over task IDs with a fresh `TaskStore` per user), `SignInView`, `TaskListView`, `TaskDetailView`, `TaskFormView` (sheet), `StatusBadge`, and shared error / delete-confirmation views.
 - UI texts and flows follow `sandbox-rails-hotwire`: the login page ("Welcome to Task Manager", "Sign in to create and manage your tasks.", "Log in" / "Logging in…"), the account menu ("Signed in as EMAIL (admin)", "Log out"), list subtitle, empty state, create sheet ("Create a task"), detail with Delete / "Edit task", edit sheet with the status picker, and the "Delete task?" confirmation (also on swipe-to-delete). Actions sit at the bottom of the screen, within reach of the thumb: the list and details screens use the bottom toolbar (account menu / New task; Delete / Edit task, apart), and the task form and sign-in pin their submit button (`task_submit`, `sign_in_submit`) to the bottom with `safeAreaBar`, so it rides above the keyboard. Only Cancel stays at the top of its sheet; the back button stays where the system puts it. Colors follow the shared iOS design system: the accent color is `AccentColor` in `Resources/Assets.xcassets` (blue-600 #07659f, dark blue-500 #157eb8), and `Brand.gradient` (blue-700 #045486 to sky-blue #26a9ea) fills the sign-in mark. The mark's symbol is the `AppMark` image (Lucide's "mountain" as an SVG template image, ISC license notice in the file), not an SF Symbol, so it matches the web apps' mark.
+- `Localization.swift`: translations of the English messages from TaskKit and the API (see Localization). `Resources/` holds `Localizable.xcstrings`, `PrivacyInfo.xcprivacy`, and `Assets.xcassets`.
 - Accessibility identifiers used by the UI tests: `sign_in_email`, `sign_in_password`, `sign_in_submit`, `sign_in_error`, `sign_in_notice`, `account_menu`, `task_title`, `task_description`, `task_status`, `task_<field>_error`, `form_error`, `task_detail_title`, `task_detail_description`. The status badge reads "Status: <label>"; row delete buttons are labeled "Delete <title>".
 
 ### Accessibility
@@ -162,6 +164,21 @@ Toasty (`=0.11.0`, features `postgresql`, `migration`, `jiff`) is the ORM. It is
 - `isKnownSystemIssue` skips only findings on system UI: "Contrast nearly passed" (the system's secondary label color and default tint), navigation bar titles and toolbar buttons, clipped placeholders of single-line text fields, and the form picker's label. Every other finding fails the test: fix the view instead of extending the list.
 - Fixes the audit drove: no `.secondary` inside section headers (they are already secondary), no small colored text such as a red asterisk, the "* Required field" note in a non-empty section's footer (an empty section's footer fails Dynamic Type), prominent buttons for the empty-state action and Delete (tinted text on a light button fails contrast), and two-line task titles in the list.
 - VoiceOver: text fields carry their own labels ("Email address", "Task name" with the hint "Required"); the visible field labels on the sign-in screen are hidden from VoiceOver to avoid reading them twice. Errors that appear away from the focused control (sign-in errors, form errors) are announced with `AccessibilityNotification.Announcement`. The status badge reads "Status: <label>" and list rows are one combined element.
+
+### Localization
+
+- English is the development language, Japanese (`ja`) the only translation, as in `sandbox-swift`. `SWIFT_EMIT_LOC_STRINGS: YES` on the app target extracts string literals into `TaskManager/Resources/Localizable.xcstrings`; XcodeGen adds `ja` to the project's known regions because the catalog has Japanese strings. `CFBundleDisplayName` stays "Task Manager" in both languages.
+- TaskKit and the API produce English messages (the API's wording is shared with the other sandboxes, and TaskKit's tests check it). The app translates them in `TaskManager/Localization.swift`: `Localized.message(_:)` maps each known message to a `String(localized:)` literal, so the catalog extracts it; `TaskStatus.localizedLabel` and `APIError.localizedMessage` build on it. Views pass `fieldErrors`, `formError`, `errorMessage`, `notice`, and the form model's texts through it, announcements included. When TaskKit or the API adds or changes a message the app can show, update that map; an unknown message (for example several form errors joined into one) is shown in English. The API does not read `Accept-Language`.
+- In views, only literals are localized: `Text(cond ? "a" : "b")`, `Text(x ?? "a")`, or a `String` parameter are plain strings and show as is. Use one literal per branch (`String(localized:)`), a `LocalizedStringKey` parameter (`SignInView.field`), or separate `Text`s.
+- Task titles and descriptions, emails, and display names are user data and never translated. The sample tasks of the `users seed` command and the UI tests stay English.
+- `LocalizationUITests` runs the app in Japanese (sign-in errors from the in-memory API, the form's validation, status badge, account menu), and the accessibility audit runs again in Japanese (`testEveryScreenPassesTheAuditInJapanese`), because Japanese texts wrap and clip differently. Other UI tests stay English.
+- After changing visible text, check that every key has a Japanese translation (README, "Localization").
+
+### Privacy Manifest
+
+- `TaskManager/Resources/PrivacyInfo.xcprivacy`: no tracking and no tracking domains. Collected data types, all linked to the user, not used for tracking, purpose App Functionality: email address (sign-in), user ID (the account the API issues), and other user content (tasks). The display name is not declared: the app only receives it and never sends it.
+- No required reason APIs: tokens are in the Keychain, and the app does not use `UserDefaults` / `@AppStorage`, file timestamps, disk space, or system boot time. Declare them here when that changes, and update the collected data types when the app sends new data (for example Sign in with Apple's name or a passkey).
+- Before a release, the App Store privacy details must match this file.
 
 ### iOS gotchas
 
@@ -172,6 +189,6 @@ Toasty (`=0.11.0`, features `postgresql`, `migration`, `jiff`) is the ORM. It is
 
 ## Not implemented yet
 
-- Everything after Phase 4 in the roadmap above (Phase 5: Sign in with Apple, passkeys).
+- Everything after Phase 5 in the roadmap above (Phase 6: Sign in with Apple, passkeys).
 - Sign-up, password reset and change, sign-in rate limiting, and cleanup of expired refresh tokens.
 - Task ownership in `InMemoryTaskAPI` (UI tests share one task list across users; the API's scoping is tested in Rust).

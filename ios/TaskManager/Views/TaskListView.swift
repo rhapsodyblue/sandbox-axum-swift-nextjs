@@ -59,7 +59,7 @@ struct TaskListView: View {
             do throws(APIError) {
                 try await store.deleteTask(id: task.id)
             } catch {
-                deleteError = error.userMessage
+                deleteError = error.localizedMessage
             }
         }
         .alert(
@@ -76,7 +76,13 @@ struct TaskListView: View {
     private var accountMenu: some View {
         Menu {
             if let user = session.user {
-                Section("Signed in as \(user.email ?? user.displayName)\(user.isAdmin ? " (admin)" : "")") {
+                // One literal per case, so each is a localized string key.
+                let account = user.email ?? user.displayName
+                Section(
+                    user.isAdmin
+                        ? String(localized: "Signed in as \(account) (admin)")
+                        : String(localized: "Signed in as \(account)")
+                ) {
                     Button("Log out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                         Task { await session.signOut() }
                     }
@@ -138,7 +144,7 @@ private struct ErrorRow: View {
 
     var body: some View {
         HStack {
-            Label(error.userMessage, systemImage: "exclamationmark.circle")
+            Label(error.localizedMessage, systemImage: "exclamationmark.circle")
                 .font(.footnote)
                 .foregroundStyle(.red)
             if error.isRetryable {

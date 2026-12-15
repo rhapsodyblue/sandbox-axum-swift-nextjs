@@ -51,7 +51,7 @@ struct TaskDetailView: View {
             ) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(model.deleteError ?? "")
+                Text(Localized.message(model.deleteError ?? ""))
             }
     }
 
@@ -79,10 +79,17 @@ struct TaskDetailView: View {
                 Text(task.title)
                     .font(.title.bold())
                     .accessibilityIdentifier("task_detail_title")
-                Text(task.description ?? "No description has been added.")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("task_detail_description")
+                // A literal of its own, so it is localized (`??` would make it a plain String).
+                Group {
+                    if let description = task.description {
+                        Text(description)
+                    } else {
+                        Text("No description has been added.")
+                    }
+                }
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("task_detail_description")
             }
             .padding()
             .frame(maxWidth: 640, alignment: .leading)

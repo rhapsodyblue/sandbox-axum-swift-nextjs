@@ -8,18 +8,48 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = true
-        app = XCUIApplication()
-        app.launchArguments = [
-            "-ui-testing-in-memory-api",
-            "-AppleLanguages", "(en)",
-            "-AppleLocale", "en_US",
-            "-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)",
-        ]
-        app.launch()
     }
 
     func testEveryScreenPassesTheAudit() throws {
-        XCTAssertTrue(app.staticTexts["Welcome to Task Manager"].waitForExistence(timeout: 5))
+        try auditEveryScreen(in: .english)
+    }
+
+    /// Japanese texts have other lengths, so clipping and Dynamic Type are checked again.
+    func testEveryScreenPassesTheAuditInJapanese() throws {
+        try auditEveryScreen(in: .japanese)
+    }
+
+    /// The visible texts the flow looks for, per language.
+    private struct Texts {
+        let language: String
+        let locale: String
+        let welcome: String
+        let emptyList: String
+        let createTask: String
+        let createTitle: String
+        let editTask: String
+        let cancel: String
+
+        static let english = Texts(
+            language: "en", locale: "en_US", welcome: "Welcome to Task Manager", emptyList: "No tasks yet",
+            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task", cancel: "Cancel")
+        static let japanese = Texts(
+            language: "ja", locale: "ja_JP", welcome: "Task Manager へようこそ", emptyList: "タスクはまだありません",
+            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集", cancel: "キャンセル")
+    }
+
+    private func auditEveryScreen(in texts: Texts) throws {
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing-in-memory-api",
+            "-AppleLanguages", "(\(texts.language))",
+            "-AppleLocale", texts.locale,
+            // The English keyboard in both languages: a kana keyboard converts typed text.
+            "-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)",
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts[texts.welcome].waitForExistence(timeout: 5))
         try audit("sign in")
 
         let email = app.textFields["sign_in_email"]
@@ -29,11 +59,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         password.tap()
         password.typeText("password")
         app.buttons["sign_in_submit"].tap()
-        XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[texts.emptyList].waitForExistence(timeout: 5))
         try audit("empty list")
 
-        app.buttons["Create task"].tap()
-        XCTAssertTrue(app.navigationBars["Create a task"].waitForExistence(timeout: 5))
+        app.buttons[texts.createTask].tap()
+        XCTAssertTrue(app.navigationBars[texts.createTitle].waitForExistence(timeout: 5))
         app.textFields["task_title"].tap()
         app.textFields["task_title"].typeText("Audit me")
         try audit("create form")
@@ -42,10 +72,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
         try audit("details")
 
-        app.buttons["Edit task"].tap()
-        XCTAssertTrue(app.navigationBars["Edit task"].waitForExistence(timeout: 5))
+        app.buttons[texts.editTask].tap()
+        XCTAssertTrue(app.navigationBars[texts.editTask].waitForExistence(timeout: 5))
         try audit("edit form")
-        app.navigationBars["Edit task"].buttons["Cancel"].tap()
+        app.navigationBars[texts.editTask].buttons[texts.cancel].tap()
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.staticTexts["Audit me"].waitForExistence(timeout: 5))

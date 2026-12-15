@@ -16,11 +16,11 @@ struct SignInView: View {
                 header
 
                 if let notice = session.notice {
-                    message(notice, systemImage: "clock.badge.exclamationmark")
+                    message(Localized.message(notice), systemImage: "clock.badge.exclamationmark")
                         .accessibilityIdentifier("sign_in_notice")
                 }
                 if let error = session.errorMessage {
-                    message(error, systemImage: "exclamationmark.circle")
+                    message(Localized.message(error), systemImage: "exclamationmark.circle")
                         .accessibilityIdentifier("sign_in_error")
                 }
 
@@ -56,7 +56,7 @@ struct SignInView: View {
         // above the keyboard while typing.
         .safeAreaBar(edge: .bottom) {
             Button(action: signIn) {
-                Text(session.isSigningIn ? "Logging in…" : "Log in")
+                Text(session.isSigningIn ? String(localized: "Logging in…") : String(localized: "Log in"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -70,9 +70,9 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusedField = .email }
-        .onChange(of: session.errorMessage) { _, message in announce(message) }
+        .onChange(of: session.errorMessage) { _, message in announce(message.map(Localized.message)) }
         .onChange(of: session.fieldErrors) { _, errors in
-            announce(errors.isEmpty ? nil : errors.values.sorted().joined(separator: " "))
+            announce(errors.isEmpty ? nil : errors.values.map(Localized.message).sorted().joined(separator: " "))
         }
     }
 
@@ -98,7 +98,7 @@ struct SignInView: View {
     }
 
     private func field(
-        _ label: String, error: String?, @ViewBuilder content: () -> some View
+        _ label: LocalizedStringKey, error: String?, @ViewBuilder content: () -> some View
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             // The field itself carries the label for VoiceOver.
@@ -109,7 +109,7 @@ struct SignInView: View {
                 .padding(12)
                 .background(.background.secondary, in: .rect(cornerRadius: 10))
             if let error {
-                Text(error)
+                Text(Localized.message(error))
                     .font(.footnote)
                     .foregroundStyle(.red)
             }
