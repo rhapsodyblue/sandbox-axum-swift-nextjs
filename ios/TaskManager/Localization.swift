@@ -6,7 +6,9 @@ import TaskKit
 /// them here, so the String Catalog extracts every one.
 ///
 /// When TaskKit or the API adds or changes a message, add or change it here
-/// too; an unknown message is shown in English.
+/// too; an unknown message is shown in English. Models keep errors as data
+/// (`APIError`, `FormError`), never as joined or formatted sentences, so every
+/// message reaches this map on its own.
 enum Localized {
     static func message(_ english: String) -> String {
         messages[english] ?? english
@@ -18,10 +20,22 @@ enum Localized {
         "Title must be 200 characters or fewer": String(localized: "Title must be 200 characters or fewer"),
         "Description must be 2000 characters or fewer": String(
             localized: "Description must be 2000 characters or fewer"),
+        "Title must be a string": String(localized: "Title must be a string"),
+        "Description must be a string": String(localized: "Description must be a string"),
+        "Status must be one of TODO, IN_PROGRESS, DONE": String(
+            localized: "Status must be one of TODO, IN_PROGRESS, DONE"),
+        "Expected an object": String(localized: "Expected an object"),
+        // The API's request errors (4xx `error` texts; 5xx texts are never shown)
+        "Malformed JSON in request body": String(localized: "Malformed JSON in request body"),
+        "Not Found": String(localized: "Not Found"),
         // The API's sign-in validation and errors
         "Email address is required": String(localized: "Email address is required"),
         "Password is required": String(localized: "Password is required"),
+        "Refresh token is required": String(localized: "Refresh token is required"),
         "Try another email address or password.": String(localized: "Try another email address or password."),
+        "Bearer access token required": String(localized: "Bearer access token required"),
+        "Invalid or expired access token": String(localized: "Invalid or expired access token"),
+        "Invalid or expired refresh token": String(localized: "Invalid or expired refresh token"),
         // APIError.userMessage
         APIError.sessionExpiredMessage: String(localized: "Your session has expired. Please log in again."),
         "Please fix the errors below.": String(localized: "Please fix the errors below."),
@@ -58,6 +72,16 @@ extension APIError {
             String(localized: "The request failed (HTTP \(status)).")
         default:
             Localized.message(userMessage)
+        }
+    }
+}
+
+extension FormError {
+    /// Each message translated on its own, then joined.
+    var localizedMessage: String {
+        switch self {
+        case .issues(let issues): issues.map { Localized.message($0.message) }.joined(separator: " ")
+        case .request(let error): error.localizedMessage
         }
     }
 }

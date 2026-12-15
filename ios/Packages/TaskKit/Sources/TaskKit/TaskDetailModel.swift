@@ -15,7 +15,7 @@ public final class TaskDetailModel {
     public let id: UUID
     public private(set) var state: State
     public private(set) var isDeleting = false
-    public var deleteError: String?
+    public var deleteError: APIError?
 
     private let store: TaskStore
 
@@ -50,7 +50,7 @@ public final class TaskDetailModel {
             try await store.deleteTask(id: id)
             return true
         } catch {
-            deleteError = error.userMessage
+            deleteError = error
             return false
         }
     }

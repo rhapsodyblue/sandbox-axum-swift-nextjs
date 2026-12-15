@@ -4,12 +4,26 @@ import Foundation
 /// newest-first order). Used by SwiftUI previews and UI tests, so they run
 /// without the server.
 public actor InMemoryTaskAPI: TaskAPI {
+    /// Errors to throw instead of doing the work, so UI tests can show
+    /// failures that the rules above never produce.
+    public struct Failures: Sendable {
+        public var create: APIError?
+        public var delete: APIError?
+
+        public init(create: APIError? = nil, delete: APIError? = nil) {
+            self.create = create
+            self.delete = delete
+        }
+    }
+
     private var tasks: [TaskItem]
     private var clock: Date
+    private let failures: Failures
 
-    public init(tasks: [TaskItem] = []) {
+    public init(tasks: [TaskItem] = [], failures: Failures = Failures()) {
         self.tasks = tasks
         self.clock = tasks.map(\.updatedAt).max() ?? .now
+        self.failures = failures
     }
 
     public func listTasks() async throws(APIError) -> [TaskItem] {
@@ -24,6 +38,7 @@ public actor InMemoryTaskAPI: TaskAPI {
     public func createTask(_ request: CreateTaskRequest) async throws(APIError) -> TaskItem {
         let issues = TaskValidator.issues(title: request.title, description: request.description)
         guard issues.isEmpty else { throw .validation(issues) }
+        if let error = failures.create { throw error }
         let now = tick()
         let task = TaskItem(
             title: request.title.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -59,6 +74,7 @@ public actor InMemoryTaskAPI: TaskAPI {
     }
 
     public func deleteTask(id: UUID) async throws(APIError) {
+        if let error = failures.delete { throw error }
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { throw .notFound }
         tasks.remove(at: index)
     }

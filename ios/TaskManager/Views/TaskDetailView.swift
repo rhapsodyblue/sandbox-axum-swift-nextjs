@@ -51,7 +51,7 @@ struct TaskDetailView: View {
             ) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(Localized.message(model.deleteError ?? ""))
+                Text(model.deleteError?.localizedMessage ?? "")
             }
     }
 

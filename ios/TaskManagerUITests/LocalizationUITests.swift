@@ -9,18 +9,24 @@ final class LocalizationUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+    }
+
+    /// Launches in Japanese; `failures` are AppEnvironment's `-ui-testing-fail-*` arguments.
+    private func launch(failures: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = [
-            "-ui-testing-in-memory-api",
-            "-AppleLanguages", "(ja)",
-            "-AppleLocale", "ja_JP",
-            // An English keyboard: a kana keyboard converts typed text.
-            "-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)",
-        ]
+        app.launchArguments =
+            [
+                "-ui-testing-in-memory-api",
+                "-AppleLanguages", "(ja)",
+                "-AppleLocale", "ja_JP",
+                // An English keyboard: a kana keyboard converts typed text.
+                "-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)",
+            ] + failures
         app.launch()
     }
 
     func testSignInErrorsAreJapanese() {
+        launch()
         XCTAssertTrue(app.staticTexts["Task Manager へようこそ"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["ログイン"].exists)
 
@@ -38,6 +44,7 @@ final class LocalizationUITests: XCTestCase {
     }
 
     func testTaskScreensAreJapanese() {
+        launch()
         type("alice@example.com", into: app.textFields["sign_in_email"])
         type("password", into: app.secureTextFields["sign_in_password"])
         app.buttons["sign_in_submit"].tap()
@@ -62,6 +69,42 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["alice@example.com でログイン中"].waitForExistence(timeout: 5))
         app.buttons["ログアウト"].tap()
         XCTAssertTrue(app.staticTexts["Task Manager へようこそ"].waitForExistence(timeout: 5))
+    }
+
+    /// Several API issues outside the form's fields are translated one by one.
+    func testFormIssuesAreTranslatedOneByOne() {
+        launch(failures: ["-ui-testing-fail-create"])
+        signIn()
+        app.buttons["作成"].tap()
+        type("Rejected", into: app.textFields["task_title"])
+        app.buttons["task_submit"].tap()
+
+        let formError = app.staticTexts["form_error"]
+        XCTAssertTrue(formError.waitForExistence(timeout: 5))
+        XCTAssertEqual(formError.label, "リクエストの形式が正しくありません リクエストの JSON が正しくありません")
+    }
+
+    /// A 4xx without the API's message gets a translated sentence with the status.
+    func testDeleteFailureWithoutAMessageIsJapanese() {
+        launch(failures: ["-ui-testing-fail-delete"])
+        signIn()
+        app.buttons["作成"].tap()
+        type("Keep me", into: app.textFields["task_title"])
+        app.buttons["task_submit"].tap()
+        XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
+
+        app.buttons["Keep meを削除"].tap()
+        app.alerts["タスクを削除しますか？"].buttons["削除"].tap()
+        let failure = app.alerts["タスクを削除できませんでした"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
+    }
+
+    private func signIn() {
+        type("alice@example.com", into: app.textFields["sign_in_email"])
+        type("password", into: app.secureTextFields["sign_in_password"])
+        app.buttons["sign_in_submit"].tap()
+        XCTAssertTrue(app.staticTexts["タスクはまだありません"].waitForExistence(timeout: 5))
     }
 
     private func type(_ text: String, into element: XCUIElement) {

@@ -13,8 +13,9 @@ public final class AuthSession {
     public private(set) var state: State
     /// Shown on the sign-in screen, e.g. after the session expired.
     public private(set) var notice: String?
-    /// A failed sign-in: the API's message ("Try another email address or password.").
-    public private(set) var errorMessage: String?
+    /// A failed sign-in, e.g. 401 with the API's message ("Try another email
+    /// address or password."). Field problems are in `fieldErrors` instead.
+    public private(set) var signInError: APIError?
     public private(set) var fieldErrors: [String: String] = [:]
     public private(set) var isSigningIn = false
 
@@ -42,7 +43,7 @@ public final class AuthSession {
     public func signIn(email: String, password: String) async -> Bool {
         guard !isSigningIn else { return false }
         isSigningIn = true
-        errorMessage = nil
+        signInError = nil
         fieldErrors = [:]
         defer { isSigningIn = false }
 
@@ -56,7 +57,7 @@ public final class AuthSession {
                 fieldErrors[issue.path] = issue.message
             }
         } catch {
-            errorMessage = error.userMessage
+            signInError = error
         }
         return false
     }
@@ -64,7 +65,7 @@ public final class AuthSession {
     public func signOut() async {
         await vault.signOut()
         notice = nil
-        errorMessage = nil
+        signInError = nil
         state = .signedOut
     }
 

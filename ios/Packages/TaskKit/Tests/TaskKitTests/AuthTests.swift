@@ -185,7 +185,7 @@ struct AuthSessionTests {
 
         #expect(await session.signIn(email: "bob@example.com", password: "password"))
         #expect(session.user?.email == "bob@example.com")
-        #expect(session.errorMessage == nil)
+        #expect(session.signInError == nil)
 
         // The next launch restores the session.
         #expect(await makeSession().user?.email == "bob@example.com")
@@ -198,11 +198,11 @@ struct AuthSessionTests {
     @Test func showsTheAPIErrors() async {
         let session = await makeSession()
         #expect(await !session.signIn(email: "bob@example.com", password: "wrong"))
-        #expect(session.errorMessage == "Try another email address or password.")
+        #expect(session.signInError == .unauthorized("Try another email address or password."))
         #expect(session.state == .signedOut)
 
         #expect(await !session.signIn(email: "", password: ""))
-        #expect(session.errorMessage == nil)
+        #expect(session.signInError == nil)
         #expect(
             session.fieldErrors == [
                 "email": "Email address is required", "password": "Password is required",

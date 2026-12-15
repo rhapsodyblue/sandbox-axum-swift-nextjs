@@ -18,7 +18,7 @@ public final class TaskFormModel {
     /// The first message per field (`title`, `description`, `status`).
     public private(set) var fieldErrors: [String: String] = [:]
     /// An error that is not about a single field (network, server, not found).
-    public var formError: String?
+    public var formError: FormError?
     public private(set) var isSaving = false
 
     private let store: TaskStore
@@ -82,7 +82,7 @@ public final class TaskFormModel {
             show(issues)
             return nil
         } catch {
-            formError = error.userMessage
+            formError = .request(error)
             return nil
         }
     }
@@ -93,7 +93,27 @@ public final class TaskFormModel {
             errors[issue.path] = issue.message
         }
         fieldErrors = errors.filter { $0.key == "title" || $0.key == "description" || $0.key == "status" }
-        let other = issues.filter { fieldErrors[$0.path] == nil }.map(\.message)
-        formError = other.isEmpty ? nil : other.joined(separator: " ")
+        let other = issues.filter { fieldErrors[$0.path] == nil }
+        formError = other.isEmpty ? nil : .issues(other)
     }
+}
+
+/// The form's error that is not about a single field. Kept as data, not as a
+/// sentence, so the app can translate each message (see `userMessage`).
+public enum FormError: Equatable, Sendable {
+    /// Validation issues of the API for other paths than the form's fields.
+    case issues([ValidationIssue])
+    /// The request failed (network, server, not found, ...).
+    case request(APIError)
+
+    /// The English messages, one per issue or one for the request.
+    public var messages: [String] {
+        switch self {
+        case .issues(let issues): issues.map(\.message)
+        case .request(let error): [error.userMessage]
+        }
+    }
+
+    /// The English text: the messages joined with spaces.
+    public var userMessage: String { messages.joined(separator: " ") }
 }

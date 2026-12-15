@@ -31,14 +31,31 @@ enum AppEnvironment {
     /// the development users alice@example.com / bob@example.com, password
     /// `password`) and a session that is not kept between launches.
     static let inMemoryAPIArgument = "-ui-testing-in-memory-api"
+    /// With the in-memory APIs: deleting a task fails with a 409 without the
+    /// API's message (the app builds "The request failed (HTTP 409).").
+    static let failDeleteArgument = "-ui-testing-fail-delete"
+    /// With the in-memory APIs: creating a valid task fails with two
+    /// validation issues outside the form's fields (shown together above the form).
+    static let failCreateArgument = "-ui-testing-fail-create"
 
     static func makeServices() -> AppServices {
-        if ProcessInfo.processInfo.arguments.contains(inMemoryAPIArgument) {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains(inMemoryAPIArgument) {
             let storage = InMemoryTokenStorage()
             let vault = TokenVault(authAPI: InMemoryAuthAPI(), storage: storage)
+            var failures = InMemoryTaskAPI.Failures()
+            if arguments.contains(failDeleteArgument) {
+                failures.delete = .http(status: 409, message: nil)
+            }
+            if arguments.contains(failCreateArgument) {
+                failures.create = .validation([
+                    ValidationIssue(path: "", message: "Expected an object"),
+                    ValidationIssue(path: "", message: "Malformed JSON in request body"),
+                ])
+            }
             return AppServices(
                 session: AuthSession(vault: vault, restoredUser: storage.load()?.user),
-                taskAPI: InMemoryTaskAPI())
+                taskAPI: InMemoryTaskAPI(failures: failures))
         }
 
         let client = HTTPClient(baseURL: apiBaseURL)

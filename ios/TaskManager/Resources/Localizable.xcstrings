@@ -31,6 +31,16 @@
         }
       }
     },
+    "Bearer access token required" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセストークンが必要です"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ja" : {
@@ -181,6 +191,16 @@
         }
       }
     },
+    "Description must be a string" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明は文字列で入力してください"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ja" : {
@@ -221,12 +241,42 @@
         }
       }
     },
+    "Expected an object" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストの形式が正しくありません"
+          }
+        }
+      }
+    },
     "In progress" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "進行中"
+          }
+        }
+      }
+    },
+    "Invalid or expired access token" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセストークンが無効か、有効期限が切れています"
+          }
+        }
+      }
+    },
+    "Invalid or expired refresh token" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リフレッシュトークンが無効か、有効期限が切れています"
           }
         }
       }
@@ -271,6 +321,16 @@
         }
       }
     },
+    "Malformed JSON in request body" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストの JSON が正しくありません"
+          }
+        }
+      }
+    },
     "New task" : {
       "localizations" : {
         "ja" : {
@@ -297,6 +357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクはまだありません"
+          }
+        }
+      }
+    },
+    "Not Found" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりません"
           }
         }
       }
@@ -347,6 +417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以下のエラーを修正してください。"
+          }
+        }
+      }
+    },
+    "Refresh token is required" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リフレッシュトークンが必要です"
           }
         }
       }
@@ -437,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ステータス"
+          }
+        }
+      }
+    },
+    "Status must be one of TODO, IN_PROGRESS, DONE" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ステータスは「未着手」「進行中」「完了」のいずれかを選んでください"
           }
         }
       }
@@ -547,6 +637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タイトルは200文字以内で入力してください"
+          }
+        }
+      }
+    },
+    "Title must be a string" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルは文字列で入力してください"
           }
         }
       }

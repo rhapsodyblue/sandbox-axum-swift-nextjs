@@ -20,7 +20,7 @@ struct TaskFormView: View {
             Form {
                 if let formError = model.formError {
                     Section {
-                        Label(Localized.message(formError), systemImage: "exclamationmark.circle")
+                        Label(formError.localizedMessage, systemImage: "exclamationmark.circle")
                             .foregroundStyle(.red)
                             .accessibilityIdentifier("form_error")
                     }
@@ -106,7 +106,7 @@ struct TaskFormView: View {
                 .padding(.bottom, 8)
             }
             .interactiveDismissDisabled(model.isSaving)
-            .onChange(of: model.formError) { _, message in announce(message.map(Localized.message)) }
+            .onChange(of: model.formError) { _, error in announce(error?.localizedMessage) }
             .onChange(of: model.fieldErrors) { _, errors in
                 announce(errors.isEmpty ? nil : errors.values.map(Localized.message).sorted().joined(separator: " "))
             }

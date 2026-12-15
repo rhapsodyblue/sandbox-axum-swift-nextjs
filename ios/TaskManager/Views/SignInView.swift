@@ -19,8 +19,8 @@ struct SignInView: View {
                     message(Localized.message(notice), systemImage: "clock.badge.exclamationmark")
                         .accessibilityIdentifier("sign_in_notice")
                 }
-                if let error = session.errorMessage {
-                    message(Localized.message(error), systemImage: "exclamationmark.circle")
+                if let error = session.signInError {
+                    message(error.localizedMessage, systemImage: "exclamationmark.circle")
                         .accessibilityIdentifier("sign_in_error")
                 }
 
@@ -70,7 +70,7 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusedField = .email }
-        .onChange(of: session.errorMessage) { _, message in announce(message.map(Localized.message)) }
+        .onChange(of: session.signInError) { _, error in announce(error?.localizedMessage) }
         .onChange(of: session.fieldErrors) { _, errors in
             announce(errors.isEmpty ? nil : errors.values.map(Localized.message).sorted().joined(separator: " "))
         }

@@ -86,7 +86,27 @@ struct FailingTaskAPI: TaskAPI {
     @Test func deleteReportsErrors() async throws {
         let model = TaskDetailModel(id: UUID(), store: TaskStore(api: FailingTaskAPI(error: .transport("x"))))
         #expect(await model.delete() == false)
-        #expect(model.deleteError == APIError.transport("x").userMessage)
+        #expect(model.deleteError == .transport("x"))
+    }
+
+    @Test func inMemoryAPIThrowsTheConfiguredFailures() async throws {
+        let failing = InMemoryTaskAPI(
+            tasks: [TaskItem(title: "Kept")],
+            failures: .init(create: .notFound, delete: .http(status: 409, message: nil)))
+        await #expect(throws: APIError.notFound) {
+            try await failing.createTask(CreateTaskRequest(title: "New", description: nil))
+        }
+        let id = try await failing.listTasks()[0].id
+        await #expect(throws: APIError.http(status: 409, message: nil)) { try await failing.deleteTask(id: id) }
+        #expect(try await failing.listTasks().map(\.title) == ["Kept"])
+    }
+
+    @Test func deleteKeepsAnErrorWithoutAMessage() async {
+        // A 4xx without the API's `error` text: the app builds the sentence from the status.
+        let error = APIError.http(status: 409, message: nil)
+        let model = TaskDetailModel(id: UUID(), store: TaskStore(api: FailingTaskAPI(error: error)))
+        #expect(await model.delete() == false)
+        #expect(model.deleteError == error)
     }
 }
 
@@ -144,18 +164,27 @@ struct FailingTaskAPI: TaskAPI {
         let validation = APIError.validation([
             .init(path: "title", message: "Title is required"),
             .init(path: "", message: "Expected an object"),
+            .init(path: "owner", message: "Owner is read-only"),
         ])
         let form = TaskFormModel(mode: .create, store: TaskStore(api: FailingTaskAPI(error: validation)))
         form.title = "Valid locally"
         #expect(await form.submit() == nil)
         #expect(form.fieldErrors == ["title": "Title is required"])
-        #expect(form.formError == "Expected an object")
+        // Other issues stay separate, so each message can be translated.
+        #expect(
+            form.formError
+                == .issues([
+                    .init(path: "", message: "Expected an object"),
+                    .init(path: "owner", message: "Owner is read-only"),
+                ]))
+        #expect(form.formError?.userMessage == "Expected an object Owner is read-only")
 
         let offline = TaskFormModel(
             mode: .create, store: TaskStore(api: FailingTaskAPI(error: .transport("x"))))
         offline.title = "A"
         #expect(await offline.submit() == nil)
-        #expect(offline.formError == APIError.transport("x").userMessage)
+        #expect(offline.formError == .request(.transport("x")))
+        #expect(offline.formError?.messages == [APIError.transport("x").userMessage])
         #expect(offline.fieldErrors.isEmpty)
     }
 }
