@@ -82,7 +82,7 @@ struct SignInView: View {
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
-                .background(.tint, in: .rect(cornerRadius: 12))
+                .background(Brand.gradient, in: .rect(cornerRadius: 12))
                 .accessibilityHidden(true)
                 .padding(.bottom, 8)
             Text("Welcome to Task Manager")
