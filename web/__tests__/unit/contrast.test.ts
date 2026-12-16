@@ -91,7 +91,11 @@ const PAIRS: [string, string, string][] = [
   ["foreground", "sidebar-accent", "a task row’s title on hover"],
   ["muted-foreground", "sidebar-accent", "a task row’s description on hover"],
   ["sidebar-foreground", "sidebar", "the nav"],
-  ["muted-foreground", "sidebar", "the “Signed in as” line"],
+  [
+    "muted-foreground",
+    "popover",
+    "the account menu’s “Logged in as” line and theme label",
+  ],
   ["sidebar-accent-foreground", "sidebar-accent", "the current nav item"],
   ["neutral-fg", "neutral-bg", "the To do badge"],
   ["attention-fg", "attention-bg", "the In progress badge"],

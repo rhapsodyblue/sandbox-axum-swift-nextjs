@@ -16,9 +16,15 @@ const ja = {
   // Layout
   Tasks: "タスク",
   "Create and manage your tasks.": "タスクを作成・管理できます。",
-  "Signed in as {email}": "{email} でログイン中",
-  "Signed in as {email} (admin)": "{email} でログイン中（管理者）",
+  // The account menu (the design system's wording: "Logged in as", user's decision 2026-12-16)
+  "Logged in as {email}": "{email} でログイン中",
+  "Logged in as {email} (admin)": "{email} でログイン中（管理者）",
+  "Account menu": "アカウントメニュー",
   "Log out": "ログアウト",
+  // The sidebar's toggle and edge
+  "Close sidebar": "サイドバーを閉じる",
+  "Open sidebar": "サイドバーを開く",
+  "Sidebar width": "サイドバーの幅",
   // The theme choice in the sidebar
   Theme: "テーマ",
   System: "システム",
@@ -143,7 +149,7 @@ export type Translator = {
   t(key: MessageKey, values?: Readonly<Record<string, string>>): string;
   /**
    * `key` split around its one `{name}` placeholder, for markup around the value:
-   * `const [before, after] = tParts("Signed in as {email}")`. The order follows the language.
+   * `const [before, after] = tParts("Logged in as {email}")`. The order follows the language.
    */
   tParts(key: MessageKey): [before: string, after: string];
   /** A message from the API or `lib/` in the page's language; unknown messages stay English. */

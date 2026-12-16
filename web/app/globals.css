@@ -1,2 +1,18 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
+
+/* The sidebar (`lib/sidebar.ts`, from sandbox-rails-api-vuejs): its width, and variants for the closed
+   state and for dragging its edge, both set on <html>. The root layout sets `--sidebar-width` too. */
+:root {
+  --sidebar-width: 256px;
+}
+
+@custom-variant sidebar-collapsed (&:where(.sidebar-collapsed, .sidebar-collapsed *));
+
+/* While the edge is dragged: no animation, no text selection, and the resize cursor everywhere. */
+.sidebar-resizing,
+.sidebar-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+  transition: none !important;
+}

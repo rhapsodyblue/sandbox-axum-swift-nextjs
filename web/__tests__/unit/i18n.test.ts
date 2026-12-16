@@ -21,24 +21,24 @@ describe("translator", () => {
   it("translates into Japanese and fills values", () => {
     const { t } = translator("ja");
     expect(t("Log in")).toBe("ログイン");
-    expect(t("Signed in as {email} (admin)", { email: "a@example.com" })).toBe(
+    expect(t("Logged in as {email} (admin)", { email: "a@example.com" })).toBe(
       "a@example.com でログイン中（管理者）",
     );
   });
 
   it("keeps English as is", () => {
     const { t } = translator("en");
-    expect(t("Signed in as {email}", { email: "a@example.com" })).toBe(
-      "Signed in as a@example.com",
+    expect(t("Logged in as {email}", { email: "a@example.com" })).toBe(
+      "Logged in as a@example.com",
     );
   });
 
   it("splits around the placeholder in the language's order", () => {
-    expect(translator("en").tParts("Signed in as {email}")).toEqual([
-      "Signed in as ",
+    expect(translator("en").tParts("Logged in as {email}")).toEqual([
+      "Logged in as ",
       "",
     ]);
-    expect(translator("ja").tParts("Signed in as {email}")).toEqual([
+    expect(translator("ja").tParts("Logged in as {email}")).toEqual([
       "",
       " でログイン中",
     ]);
