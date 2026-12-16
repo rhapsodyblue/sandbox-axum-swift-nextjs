@@ -17,6 +17,9 @@ struct TaskDetailView: View {
         content
             .navigationTitle(model.task?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppColor.ground)
+            .toolbarBackground(AppColor.ground, for: .navigationBar, .bottomBar)
             // Actions sit in the bottom toolbar, within reach of the thumb; the
             // spacer keeps Delete away from Edit task.
             .toolbar {
@@ -78,6 +81,7 @@ struct TaskDetailView: View {
                 StatusBadge(status: task.status)
                 Text(task.title)
                     .font(.title.bold())
+                    .foregroundStyle(AppColor.ink)
                     .accessibilityIdentifier("task_detail_title")
                 // A literal of its own, so it is localized (`??` would make it a plain String).
                 Group {
@@ -88,7 +92,7 @@ struct TaskDetailView: View {
                     }
                 }
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppColor.inkSecondary)
                 .accessibilityIdentifier("task_detail_description")
             }
             .padding()

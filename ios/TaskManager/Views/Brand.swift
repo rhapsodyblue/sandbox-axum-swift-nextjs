@@ -15,3 +15,43 @@ enum Brand {
         endPoint: .bottomTrailing
     )
 }
+
+/// The iOS design system's app colors (Resources/Assets.xcassets, light and
+/// dark), used instead of the OS's semantic colors so the app matches the web
+/// app: neutral grays in dark mode, lighter the higher a surface sits.
+enum AppColor {
+    /// Screen and list background.
+    static let ground = Color("Ground")
+    /// List rows.
+    static let surface = Color("Surface")
+    /// Sheets.
+    static let elevated = Color("Elevated")
+    /// Text field fills.
+    static let fill = Color("Fill")
+    static let separator = Color("Separator")
+    static let ink = Color("Ink")
+    static let inkSecondary = Color("InkSecondary")
+    /// Error and delete text. The system red is for fills only (3.6:1 on white).
+    static let danger = Color("Danger")
+    static let statusNeutral = Color("StatusNeutral")
+    static let statusWarning = Color("StatusWarning")
+    static let statusSuccess = Color("StatusSuccess")
+    static let gradientStart = Color("GradientStart")
+    static let gradientEnd = Color("GradientEnd")
+}
+
+extension View {
+    /// The app's ground behind a `List` or `Form`, with the same ground under
+    /// the navigation and bottom bars.
+    func appListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(AppColor.ground)
+            .toolbarBackground(AppColor.ground, for: .navigationBar, .bottomBar)
+    }
+
+    /// A row of an `appListBackground()` list.
+    func appListRow() -> some View {
+        listRowBackground(AppColor.surface)
+            .listRowSeparatorTint(AppColor.separator)
+    }
+}

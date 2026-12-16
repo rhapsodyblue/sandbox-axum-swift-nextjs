@@ -21,8 +21,9 @@ struct TaskFormView: View {
                 if let formError = model.formError {
                     Section {
                         Label(formError.localizedMessage, systemImage: "exclamationmark.circle")
-                            .foregroundStyle(.red)
+                            .foregroundStyle(AppColor.danger)
                             .accessibilityIdentifier("form_error")
+                            .appListRow()
                     }
                 }
 
@@ -34,20 +35,22 @@ struct TaskFormView: View {
                         .accessibilityLabel("Task name")
                         .accessibilityHint("Required")
                         .accessibilityIdentifier("task_title")
+                        .appListRow()
                 } header: {
                     VStack(alignment: .leading, spacing: 12) {
-                        // Header text is already secondary; another .secondary fails the contrast audit.
                         Text(Localized.message(model.subtitle))
                             .font(.subheadline)
                         // Plain text: a small red asterisk fails the contrast audit.
                         Text("Task name *")
                             .accessibilityLabel("Task name, required")
                     }
+                    .foregroundStyle(AppColor.inkSecondary)
                     .textCase(nil)
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         fieldError("title")
                         Text("* Required field")
+                            .foregroundStyle(AppColor.inkSecondary)
                     }
                 }
 
@@ -61,8 +64,10 @@ struct TaskFormView: View {
                     .accessibilityLabel("Description")
                     .accessibilityHint("Optional")
                     .accessibilityIdentifier("task_description")
+                    .appListRow()
                 } header: {
                     Text("Description (optional)")
+                        .foregroundStyle(AppColor.inkSecondary)
                         .textCase(nil)
                 } footer: {
                     fieldError("description")
@@ -76,6 +81,7 @@ struct TaskFormView: View {
                             }
                         }
                         .accessibilityIdentifier("task_status")
+                        .appListRow()
                     } footer: {
                         fieldError("status")
                     }
@@ -97,14 +103,13 @@ struct TaskFormView: View {
                     Text(model.isSaving ? String(localized: "Saving…") : Localized.message(model.submitLabel))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
+                .buttonStyle(.gradient)
                 .disabled(model.isSaving)
                 .accessibilityIdentifier("task_submit")
                 .padding(.horizontal)
                 .padding(.bottom, 8)
             }
+            .appListBackground()
             .interactiveDismissDisabled(model.isSaving)
             .onChange(of: model.formError) { _, error in announce(error?.localizedMessage) }
             .onChange(of: model.fieldErrors) { _, errors in
@@ -114,6 +119,7 @@ struct TaskFormView: View {
                 if !model.isEditing { focusedField = .title }
             }
         }
+        .presentationBackground(AppColor.elevated)
     }
 
     private func submit() {
@@ -143,7 +149,7 @@ struct TaskFormView: View {
     @ViewBuilder private func fieldError(_ field: String) -> some View {
         if let message = model.fieldErrors[field] {
             Text(Localized.message(message))
-                .foregroundStyle(.red)
+                .foregroundStyle(AppColor.danger)
                 .accessibilityIdentifier("task_\(field)_error")
         }
     }

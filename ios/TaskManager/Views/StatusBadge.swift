@@ -1,7 +1,8 @@
 import SwiftUI
 import TaskKit
 
-/// The status pill, colored like the web sandboxes (gray / orange / green).
+/// The status pill: a 14% system gray / orange / green fill with the design
+/// system's status text colors (the system colors as text fail 4.5:1).
 struct StatusBadge: View {
     let status: TaskStatus
 
@@ -10,16 +11,16 @@ struct StatusBadge: View {
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .foregroundStyle(color)
-            .background(color.opacity(0.14), in: Capsule())
+            .foregroundStyle(colors.text)
+            .background(colors.fill.opacity(0.14), in: Capsule())
             .accessibilityLabel("Status: \(status.localizedLabel)")
     }
 
-    private var color: Color {
+    private var colors: (fill: Color, text: Color) {
         switch status {
-        case .todo: .secondary
-        case .inProgress: .orange
-        case .done: .green
+        case .todo: (.gray, AppColor.statusNeutral)
+        case .inProgress: (.orange, AppColor.statusWarning)
+        case .done: (.green, AppColor.statusSuccess)
         }
     }
 }

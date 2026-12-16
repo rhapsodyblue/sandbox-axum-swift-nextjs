@@ -16,11 +16,13 @@ struct TaskListView: View {
                 if case .failed(let error) = store.listState, !store.tasks.isEmpty {
                     // A refresh failed: keep the stale list and offer a retry.
                     ErrorRow(error: error) { Task { await store.loadTasks() } }
+                        .appListRow()
                 }
                 ForEach(store.tasks) { task in
                     NavigationLink(value: task.id) {
                         TaskRow(task: task)
                     }
+                    .appListRow()
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) {
                             pendingDeletion = task
@@ -30,9 +32,11 @@ struct TaskListView: View {
                 }
             } header: {
                 Text("Create and manage your tasks.")
+                    .foregroundStyle(AppColor.inkSecondary)
                     .textCase(nil)
             }
         }
+        .appListBackground()
         .accessibilityIdentifier("tasks")
         .overlay { overlay }
         .navigationTitle("Tasks")
@@ -108,7 +112,7 @@ struct TaskListView: View {
                     Text("Create a task to get started.")
                 } actions: {
                     Button("Create task") { isCreating = true }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.gradient)
                 }
             }
         }
@@ -123,11 +127,12 @@ private struct TaskRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.title)
                     .font(.body.weight(.medium))
+                    .foregroundStyle(AppColor.ink)
                     .lineLimit(2)
                 if let description = task.description {
                     Text(description)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColor.inkSecondary)
                         .lineLimit(1)
                 }
             }
@@ -146,7 +151,7 @@ private struct ErrorRow: View {
         HStack {
             Label(error.localizedMessage, systemImage: "exclamationmark.circle")
                 .font(.footnote)
-                .foregroundStyle(.red)
+                .foregroundStyle(AppColor.danger)
             if error.isRetryable {
                 Spacer()
                 Button("Retry", action: retry)

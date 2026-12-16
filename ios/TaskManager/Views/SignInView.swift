@@ -59,9 +59,7 @@ struct SignInView: View {
                 Text(session.isSigningIn ? String(localized: "Logging in…") : String(localized: "Log in"))
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
+            .buttonStyle(.gradient)
             .disabled(session.isSigningIn)
             .accessibilityIdentifier("sign_in_submit")
             .padding(.horizontal, 24)
@@ -69,6 +67,7 @@ struct SignInView: View {
             .padding(.bottom, 8)
         }
         .scrollDismissesKeyboard(.interactively)
+        .background(AppColor.ground)
         .onAppear { focusedField = .email }
         .onChange(of: session.signInError) { _, error in announce(error?.localizedMessage) }
         .onChange(of: session.fieldErrors) { _, errors in
@@ -90,9 +89,10 @@ struct SignInView: View {
                 .padding(.bottom, 8)
             Text("Welcome to Task Manager")
                 .font(.title.bold())
+                .foregroundStyle(AppColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Text("Sign in to create and manage your tasks.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppColor.inkSecondary)
         }
         .padding(.top, 40)
     }
@@ -104,14 +104,15 @@ struct SignInView: View {
             // The field itself carries the label for VoiceOver.
             Text(label)
                 .font(.footnote.weight(.semibold))
+                .foregroundStyle(AppColor.ink)
                 .accessibilityHidden(true)
             content()
                 .padding(12)
-                .background(.background.secondary, in: .rect(cornerRadius: 10))
+                .background(AppColor.fill, in: .rect(cornerRadius: 10))
             if let error {
                 Text(Localized.message(error))
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(AppColor.danger)
             }
         }
     }
@@ -119,9 +120,10 @@ struct SignInView: View {
     private func message(_ text: String, systemImage: String) -> some View {
         Label(text, systemImage: systemImage)
             .font(.subheadline)
-            .foregroundStyle(.red)
+            .foregroundStyle(AppColor.danger)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The system red only as a fill (as text it fails 4.5:1); the text is `Danger`.
             .background(.red.opacity(0.08), in: .rect(cornerRadius: 10))
     }
 
