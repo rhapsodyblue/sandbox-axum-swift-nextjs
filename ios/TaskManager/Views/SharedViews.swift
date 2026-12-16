@@ -21,15 +21,18 @@ struct ErrorStateView: View {
 }
 
 extension View {
-    /// The delete confirmation shared by the list and the detail screen
-    /// (texts from sandbox-rails-hotwire).
+    /// The delete confirmation shared by the list's swipe action and the detail
+    /// sheet's "…" menu (texts from sandbox-rails-hotwire). A confirmation
+    /// dialog, not an alert: on iPhone it opens as a popover from the view it
+    /// is attached to, like Todoist's.
     func deleteConfirmation(
         task: Binding<TaskItem?>,
         onConfirm: @escaping @MainActor (TaskItem) async -> Void
     ) -> some View {
-        alert(
+        confirmationDialog(
             "Delete task?",
             isPresented: Binding(get: { task.wrappedValue != nil }, set: { if !$0 { task.wrappedValue = nil } }),
+            titleVisibility: .visible,
             presenting: task.wrappedValue
         ) { pending in
             Button("Delete task", role: .destructive) {

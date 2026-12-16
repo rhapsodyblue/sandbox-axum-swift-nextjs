@@ -31,6 +31,16 @@
         }
       }
     },
+    "Added on %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に追加"
+          }
+        }
+      }
+    },
     "Bearer access token required" : {
       "localizations" : {
         "ja" : {
@@ -327,6 +337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リクエストの JSON が正しくありません"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
           }
         }
       }

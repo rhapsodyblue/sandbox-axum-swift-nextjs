@@ -4,8 +4,11 @@ import TaskKit
 struct TaskListView: View {
     @Environment(TaskStore.self) private var store
     @Environment(AuthSession.self) private var session
-    @Binding var path: [UUID]
 
+    /// The task whose detail sheet is open.
+    @State private var selection: SelectedTask?
+    /// A task just created; its details open once the create sheet is gone.
+    @State private var createdTaskID: UUID?
     @State private var isCreating = false
     @State private var pendingDeletion: TaskItem?
     @State private var deleteError: String?
@@ -19,9 +22,13 @@ struct TaskListView: View {
                         .appListRow()
                 }
                 ForEach(store.tasks) { task in
-                    NavigationLink(value: task.id) {
+                    Button {
+                        selection = SelectedTask(id: task.id)
+                    } label: {
                         TaskRow(task: task)
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
                     .appListRow()
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) {
@@ -53,11 +60,22 @@ struct TaskListView: View {
             if store.listState == .idle { await store.loadTasks() }
         }
         .refreshable { await store.loadTasks() }
-        .sheet(isPresented: $isCreating) {
-            TaskFormView(model: TaskFormModel(mode: .create, store: store)) { task in
+        .sheet(
+            isPresented: $isCreating,
+            onDismiss: {
                 // Like the web apps, show the new task after creating it.
-                path.append(task.id)
+                if let id = createdTaskID {
+                    createdTaskID = nil
+                    selection = SelectedTask(id: id)
+                }
             }
+        ) {
+            TaskFormView(model: TaskFormModel(mode: .create, store: store)) { task in
+                createdTaskID = task.id
+            }
+        }
+        .sheet(item: $selection) { selected in
+            TaskDetailSheet(model: TaskDetailModel(id: selected.id, store: store))
         }
         .deleteConfirmation(task: $pendingDeletion) { task in
             do throws(APIError) {
@@ -119,6 +137,11 @@ struct TaskListView: View {
     }
 }
 
+/// The ID of the task shown in the detail sheet (`UUID` is not `Identifiable`).
+private struct SelectedTask: Identifiable {
+    let id: UUID
+}
+
 private struct TaskRow: View {
     let task: TaskItem
 
@@ -169,7 +192,7 @@ private struct ErrorRow: View {
             TaskItem(title: "Book flights", status: .done),
         ]))
     NavigationStack {
-        TaskListView(path: .constant([]))
+        TaskListView()
     }
     .environment(store)
     .environment(

@@ -29,13 +29,17 @@ final class AccessibilityAuditUITests: XCTestCase {
         let createTitle: String
         let editTask: String
         let cancel: String
+        let deleteTitle: String
+        let deleteTask: String
 
         static let english = Texts(
             language: "en", locale: "en_US", welcome: "Welcome to Task Manager", emptyList: "No tasks yet",
-            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task", cancel: "Cancel")
+            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task", cancel: "Cancel",
+            deleteTitle: "Delete task?", deleteTask: "Delete task")
         static let japanese = Texts(
             language: "ja", locale: "ja_JP", welcome: "Task Manager へようこそ", emptyList: "タスクはまだありません",
-            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集", cancel: "キャンセル")
+            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集", cancel: "キャンセル",
+            deleteTitle: "タスクを削除しますか？", deleteTask: "削除")
     }
 
     private func auditEveryScreen(in texts: Texts) throws {
@@ -70,15 +74,31 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["task_submit"].tap()
 
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
-        try audit("details")
+        XCTAssertTrue(app.buttons["task_more"].waitForExistence(timeout: 5))
+        try audit("detail sheet")
 
+        app.buttons["task_more"].tap()
+        XCTAssertTrue(app.buttons[texts.editTask].waitForExistence(timeout: 5))
+        try audit("more menu")
+
+        app.buttons[texts.deleteTask].tap()
+        XCTAssertTrue(app.staticTexts[texts.deleteTitle].waitForExistence(timeout: 5))
+        try audit("delete confirmation")
+        // A tap outside the popover cancels it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        XCTAssertFalse(app.staticTexts[texts.deleteTitle].waitForExistence(timeout: 2))
+
+        app.buttons["task_more"].tap()
         app.buttons[texts.editTask].tap()
         XCTAssertTrue(app.navigationBars[texts.editTask].waitForExistence(timeout: 5))
         try audit("edit form")
         app.navigationBars[texts.editTask].buttons[texts.cancel].tap()
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Audit me"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["task_close"].waitForExistence(timeout: 5))
+        app.buttons["task_close"].tap()
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Audit me")).firstMatch
+                .waitForExistence(timeout: 5))
         try audit("list")
     }
 

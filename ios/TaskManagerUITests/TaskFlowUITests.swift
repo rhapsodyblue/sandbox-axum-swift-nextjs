@@ -66,13 +66,18 @@ final class TaskFlowUITests: XCTestCase {
         enter("Outline and budget", into: descriptionField)
         app.buttons["task_submit"].tap()
 
-        // The new task's details are shown (title trimmed).
+        // The new task's details open in a sheet (title trimmed).
         let detailTitle = app.staticTexts["task_detail_title"]
         XCTAssertTrue(detailTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Prepare project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "Outline and budget")
         XCTAssertTrue(app.staticTexts["Status: To do"].exists)
 
+        // The "…" menu shows when the task was added, then Edit task.
+        app.buttons["task_more"].tap()
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Added on ")).firstMatch
+                .waitForExistence(timeout: 5))
         // Edit title, clear the description, change the status.
         app.buttons["Edit task"].tap()
         let editBar = app.navigationBars["Edit task"]
@@ -87,39 +92,49 @@ final class TaskFlowUITests: XCTestCase {
         XCTAssertEqual(detailTitle.label, "Send project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "No description has been added.")
 
-        // The list shows the edit.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Send project proposal"].waitForExistence(timeout: 5))
+        // × closes the sheet; the list shows the edit.
+        app.buttons["task_close"].tap()
+        let row = taskRow("Send project proposal")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertFalse(detailTitle.exists)
 
-        // Delete from the details screen, after confirming.
-        app.staticTexts["Send project proposal"].tap()
-        app.buttons["Delete Send project proposal"].tap()
-        let alert = app.alerts["Delete task?"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
-        XCTAssertTrue(alert.staticTexts["Delete “Send project proposal”? This action cannot be undone."].exists)
-        alert.buttons["Delete task"].tap()
+        // Delete from the sheet's "…" menu, after confirming.
+        row.tap()
+        XCTAssertTrue(app.buttons["task_more"].waitForExistence(timeout: 5))
+        app.buttons["task_more"].tap()
+        app.buttons["Delete task"].tap()
+        let message = app.staticTexts["Delete “Send project proposal”? This action cannot be undone."]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Delete task?"].exists)
+        app.buttons["Delete task"].firstMatch.tap()
 
+        // The sheet closes with the task.
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["task_detail_title"].exists)
     }
 
     func testSwipeToDeleteAsksForConfirmation() {
         signIn()
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
         createTask("Remove me")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["task_close"].tap()
 
-        let row = app.staticTexts["Remove me"]
+        let row = taskRow("Remove me")
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.swipeLeft()
         app.buttons["Delete Remove me"].tap()
 
-        // Cancel keeps the task.
-        app.alerts["Delete task?"].buttons["Cancel"].tap()
+        // Cancel (or a tap outside the popover) keeps the task.
+        let message = app.staticTexts["Delete “Remove me”? This action cannot be undone."]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        cancelDeleteConfirmation()
+        XCTAssertFalse(message.waitForExistence(timeout: 2))
         XCTAssertTrue(row.exists)
 
         row.swipeLeft()
         app.buttons["Delete Remove me"].tap()
-        app.alerts["Delete task?"].buttons["Delete task"].tap()
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        app.buttons["Delete task"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
     }
 
@@ -134,6 +149,17 @@ final class TaskFlowUITests: XCTestCase {
 }
 
 extension TaskFlowUITests {
+    /// A list row: a button whose label starts with the title (the status follows).
+    private func taskRow(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+
+    /// On iPhone the confirmation is a popover without a Cancel button: a tap
+    /// outside it (on the system's "dismiss popup" region) cancels.
+    private func cancelDeleteConfirmation() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+    }
+
     /// Signs in as alice@example.com and waits for the task list.
     private func signIn() {
         enter("alice@example.com", into: app.textFields["sign_in_email"])

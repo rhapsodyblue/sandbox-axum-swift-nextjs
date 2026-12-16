@@ -18,21 +18,18 @@ struct RootView: View {
     }
 }
 
-/// Navigation root after signing in: the task list, with task details pushed by ID.
+/// Navigation root after signing in: the task list. Task details open in a
+/// sheet from the list, not by pushing.
 private struct SignedInView: View {
     @State private var store: TaskStore
-    @State private var path: [UUID] = []
 
     init(taskAPI: any TaskAPI) {
         _store = State(initialValue: TaskStore(api: taskAPI))
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            TaskListView(path: $path)
-                .navigationDestination(for: UUID.self) { id in
-                    TaskDetailView(model: TaskDetailModel(id: id, store: store))
-                }
+        NavigationStack {
+            TaskListView()
         }
         .environment(store)
     }

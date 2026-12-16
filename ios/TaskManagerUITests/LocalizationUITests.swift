@@ -64,7 +64,19 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["ステータス：未着手"].exists)
         XCTAssertTrue(app.staticTexts["説明はまだありません。"].exists)
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // The "…" menu's label, creation date, and items.
+        XCTAssertEqual(app.buttons["task_more"].label, "その他")
+        app.buttons["task_more"].tap()
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " に追加")).firstMatch
+                .waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["タスクを編集"].exists)
+        app.buttons["タスクを編集"].tap()
+        XCTAssertTrue(app.navigationBars["タスクを編集"].waitForExistence(timeout: 5))
+        app.navigationBars["タスクを編集"].buttons["キャンセル"].tap()
+
+        XCTAssertTrue(app.buttons["task_close"].waitForExistence(timeout: 5))
+        app.buttons["task_close"].tap()
         app.buttons["account_menu"].tap()
         XCTAssertTrue(app.staticTexts["alice@example.com でログイン中"].waitForExistence(timeout: 5))
         app.buttons["ログアウト"].tap()
@@ -93,8 +105,11 @@ final class LocalizationUITests: XCTestCase {
         app.buttons["task_submit"].tap()
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
 
-        app.buttons["Keep meを削除"].tap()
-        app.alerts["タスクを削除しますか？"].buttons["削除"].tap()
+        app.buttons["task_more"].tap()
+        app.buttons["削除"].tap()
+        XCTAssertTrue(app.staticTexts["タスクを削除しますか？"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["「Keep me」を削除しますか？この操作は取り消せません。"].exists)
+        app.buttons["削除"].firstMatch.tap()
         let failure = app.alerts["タスクを削除できませんでした"]
         XCTAssertTrue(failure.waitForExistence(timeout: 5))
         XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
