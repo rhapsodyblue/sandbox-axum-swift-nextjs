@@ -1,4 +1,4 @@
-//! Task API: the Rust (axum) backend of the sandbox-swift-axum monorepo.
+//! Task API: the Rust (axum) backend of the sandbox-axum-swift-nextjs monorepo.
 
 pub mod app;
 pub mod auth;

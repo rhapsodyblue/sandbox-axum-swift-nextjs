@@ -1,6 +1,6 @@
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
 
-const SERVICE: &str = "sandbox-swift-axum-api";
+const SERVICE: &str = "sandbox-axum-swift-nextjs-api";
 
 /// Installs a JSON subscriber that writes one line per event to stdout.
 ///

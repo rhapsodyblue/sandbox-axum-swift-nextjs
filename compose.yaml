@@ -1,4 +1,4 @@
-name: sandbox-swift-axum
+name: sandbox-axum-swift-nextjs
 
 x-api-common: &api-common
   build:
@@ -13,8 +13,8 @@ x-api-common: &api-common
     - api_target:/app/api/target
   environment:
     LOG_LEVEL: ${LOG_LEVEL:-debug}
-    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sandbox_swift_axum_development
-    TEST_DATABASE_URL: postgresql://postgres:postgres@postgres-test:5432/sandbox_swift_axum_test
+    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sandbox_axum_swift_nextjs_development
+    TEST_DATABASE_URL: postgresql://postgres:postgres@postgres-test:5432/sandbox_axum_swift_nextjs_test
     PORT: "3000"
     # Development-only signing key for access tokens. Never reuse it elsewhere.
     JWT_SECRET: ${JWT_SECRET:-development-only-jwt-secret-change-me-0123456789}
@@ -34,7 +34,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: sandbox_swift_axum_development
+      POSTGRES_DB: sandbox_axum_swift_nextjs_development
     ports:
       - "5436:5432"
     volumes:
@@ -51,7 +51,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: sandbox_swift_axum_test
+      POSTGRES_DB: sandbox_axum_swift_nextjs_test
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:

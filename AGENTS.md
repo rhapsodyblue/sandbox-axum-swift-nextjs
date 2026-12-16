@@ -51,7 +51,7 @@ The API issues its own tokens, so Sign in with Apple and passkeys can be added l
 - Everything for the API runs in Docker Compose; the host needs no Rust toolchain. `api/Dockerfile.dev` (pinned `rust:1.100-bookworm`, plus rustfmt, clippy, and `cargo-watch`) is the development and test image.
 - Compose services:
   - `api`: `cargo watch` rebuilds and restarts the API on changes. Port 3004 on the host, 3000 in the container.
-  - `postgres`: PostgreSQL 17, host port 5436, database `sandbox_swift_axum_development`.
+  - `postgres`: PostgreSQL 17, host port 5436, database `sandbox_axum_swift_nextjs_development`.
   - `postgres-test` (profile `test`): throwaway database on tmpfs, no host port.
   - `openapi`: Swagger UI on host port 8082. Its nginx template (`docker/openapi.conf.template`, copied from `sandbox-bun-hono-react-router`) proxies `/api/` to `api:3000`, so the contract's relative `servers.url: /api` works without CORS.
   - `test` (profile `test`): runs `cargo test` with the given arguments against `postgres-test`.

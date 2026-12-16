@@ -24,8 +24,8 @@ pub const REFRESH_TOKEN_TTL: SignedDuration = SignedDuration::from_hours(24 * 30
 /// The minimum `JWT_SECRET` length in bytes (256 bits for HS256).
 pub const SECRET_MIN_LENGTH: usize = 32;
 
-const ISSUER: &str = "sandbox-swift-axum";
-const AUDIENCE: &str = "sandbox-swift-axum-api";
+const ISSUER: &str = "sandbox-axum-swift-nextjs";
+const AUDIENCE: &str = "sandbox-axum-swift-nextjs-api";
 
 /// Keys for signing and verifying access tokens.
 pub struct TokenKeys {

@@ -1,4 +1,4 @@
-# sandbox-swift-axum
+# sandbox-axum-swift-nextjs
 
 Task management app with the same CRUD features and a similar UI as
 `sandbox-nextjs`, `sandbox-bun-hono-react-router`, `sandbox-rails-hotwire`, and
@@ -175,14 +175,14 @@ docker compose run --rm api cargo run --bin toasty -- migration generate --name 
 Open `psql` on the development database:
 
 ```sh
-docker compose exec postgres psql -U postgres -d sandbox_swift_axum_development
+docker compose exec postgres psql -U postgres -d sandbox_axum_swift_nextjs_development
 ```
 
 Delete the development data (the `postgres_data` volume) and start over:
 
 ```sh
 docker compose down
-docker volume rm sandbox-swift-axum_postgres_data
+docker volume rm sandbox-axum-swift-nextjs_postgres_data
 ```
 
 After editing `api/Dockerfile.dev`, rebuild the image:

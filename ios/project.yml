@@ -2,7 +2,7 @@
 # committed: run `xcodegen generate` in ios/ after cloning or editing it.
 name: TaskManager
 options:
-  bundleIdPrefix: com.example.sandboxswiftaxum
+  bundleIdPrefix: com.example.sandboxaxumswiftnextjs
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -42,7 +42,7 @@ targets:
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.sandboxswiftaxum.TaskManager
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.sandboxaxumswiftnextjs.TaskManager
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         # Extract string literals into Resources/Localizable.xcstrings (English source, Japanese translation).
@@ -58,7 +58,7 @@ targets:
       - target: TaskManager
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.sandboxswiftaxum.TaskManagerUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.sandboxaxumswiftnextjs.TaskManagerUITests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   TaskManager:

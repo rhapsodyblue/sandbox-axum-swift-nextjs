@@ -3,7 +3,7 @@ info:
   title: Task API
   version: 1.0.0
   description: |
-    Task API of sandbox-swift-axum. The task endpoints follow the contract of
+    Task API of sandbox-axum-swift-nextjs. The task endpoints follow the contract of
     sandbox-bun-hono-react-router.
 
     Authentication uses tokens issued by this API. Sign in with
