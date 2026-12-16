@@ -26,12 +26,36 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 
 /**
  * The signed-in user, or a redirect to the login page (with the "session expired" notice when the
- * browser still had a session). Every page and Server Action that touches user data calls it: Server
- * Actions are public endpoints, so `proxy.ts` alone is not enough.
+ * browser still had a session). Every logged-in page calls it.
  */
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
   if (user) return user;
+  return loggedOut();
+}
+
+/**
+ * The access token for a Server Action that forwards it to the API, or a redirect to the login page.
+ * The API verifies the token and the task's owner on every call (and a 401 ends the session), so the
+ * actions skip `GET /auth/me`: an unreachable API then fails the action with a message on the form
+ * instead of the error page.
+ */
+export async function requireAccessToken(): Promise<string> {
+  const accessToken = await getAccessToken();
+  if (accessToken) return accessToken;
+  return loggedOut();
+}
+
+async function loggedOut(): Promise<never> {
   const hadSession = (await cookies()).has(REFRESH_TOKEN_COOKIE);
-  redirect(hadSession ? "/login?reason=expired" : "/login");
+  if (hadSession) sessionExpired();
+  redirect("/login");
+}
+
+/**
+ * The session ended (the API rejected the access token, for example because the user was deleted):
+ * the login page with the "session expired" notice.
+ */
+export function sessionExpired(): never {
+  redirect("/login?reason=expired");
 }

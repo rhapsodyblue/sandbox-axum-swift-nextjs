@@ -51,10 +51,10 @@
   --color-blue-50: #f0f8fc;
   --color-neutral-bg: var(--neutral-bg);
   --color-neutral-fg: var(--neutral-fg);
-  --color-warning-bg: var(--warning-bg);
-  --color-warning-fg: var(--warning-fg);
-  --color-success-bg: var(--success-bg);
-  --color-success-fg: var(--success-fg);
+  --color-attention-bg: var(--attention-bg);
+  --color-attention-fg: var(--attention-fg);
+  --color-positive-bg: var(--positive-bg);
+  --color-positive-fg: var(--positive-fg);
   --color-required: var(--required);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -114,10 +114,10 @@
     0 0 0 1px rgba(15, 29, 42, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.16);
   --neutral-bg: #e2e8f0;
   --neutral-fg: #334155;
-  --warning-bg: oklch(92.4% 0.065 83);
-  --warning-fg: oklch(47% 0.157 37.304);
-  --success-bg: oklch(90.5% 0.093 164.15);
-  --success-fg: oklch(43.2% 0.095 166.913);
+  --attention-bg: oklch(92.4% 0.065 83);
+  --attention-fg: oklch(47% 0.157 37.304);
+  --positive-bg: oklch(90.5% 0.093 164.15);
+  --positive-fg: oklch(43.2% 0.095 166.913);
   --required: oklch(58.6% 0.253 17.585);
   --radius: 0.625rem;
 }
@@ -161,10 +161,10 @@
   --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.1);
   --neutral-bg: #474747;
   --neutral-fg: #f0f0f0;
-  --warning-bg: oklch(38% 0.09 50);
-  --warning-fg: oklch(90.5% 0.11 80);
-  --success-bg: oklch(37% 0.075 166);
-  --success-fg: oklch(90.5% 0.1 166);
+  --attention-bg: oklch(38% 0.09 50);
+  --attention-fg: oklch(90.5% 0.11 80);
+  --positive-bg: oklch(37% 0.075 166);
+  --positive-fg: oklch(90.5% 0.1 166);
   --required: oklch(72% 0.19 17);
 }
 

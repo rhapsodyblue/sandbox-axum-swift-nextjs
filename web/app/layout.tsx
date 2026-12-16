@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
+import { InlineScript } from "@/components/layout/inline-script";
 import { getLocale } from "@/lib/i18n/server";
 import { parseTheme, THEME_COOKIE, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -26,7 +27,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
       <body>
         <LocaleProvider locale={locale}>{children}</LocaleProvider>

@@ -40,6 +40,15 @@ const BUTTON_SIZES = {
   block: "h-8 w-full justify-start gap-1.5 px-2.5 text-sm",
 };
 
+/**
+ * The design system's Link (`ui-link`): muted text that underlines on hover without changing color, and
+ * the buttons' focus glow. Only the back link uses it so far (12px, 24px below).
+ */
+const LINK =
+  "inline-flex items-center gap-1.5 rounded-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
+
+export const BACK_LINK = `${LINK} mb-6 text-xs`;
+
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS;
 export type ButtonSize = keyof typeof BUTTON_SIZES;
 

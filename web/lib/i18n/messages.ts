@@ -46,10 +46,85 @@ const ja = {
   "The server sent an unexpected response.":
     "サーバーから予期しない応答がありました。",
   "Loading…": "読み込み中…",
+  "An unexpected error occurred. Please try again.":
+    "予期しないエラーが発生しました。もう一度お試しください。",
+  Error: "エラー",
+  Retry: "再試行",
+  "Page not found": "ページが見つかりません",
+  "We couldn’t find the page you were looking for.":
+    "お探しのページは見つかりませんでした。",
+  "Return to tasks": "タスク一覧へ",
+  // The task list
+  "New task": "新規タスク",
+  // The buttons that open the create form (the list's header and its empty state): 新規作成 (the design
+  // system's wording rule), so they differ from the form's own 作成. English in `english` below.
+  "New task (button)": "新規作成",
+  "Create task (empty state)": "新規作成",
+  "No tasks yet": "タスクはまだありません",
+  "Create a task to get started.": "タスクを作成して始めましょう。",
+  Task: "タスク",
+  Status: "ステータス",
+  Actions: "操作",
+  "Status: {status}": "ステータス：{status}",
+  "To do": "未着手",
+  "In progress": "進行中",
+  Done: "完了",
+  // Deleting
+  Delete: "削除",
+  "Delete {title}": "{title}を削除",
+  "Delete task?": "タスクを削除しますか？",
+  "Delete “{title}”? This action cannot be undone.":
+    "「{title}」を削除しますか？この操作は取り消せません。",
+  "Delete task": "削除",
+  Cancel: "キャンセル",
+  "The task could not be deleted. Please try again.":
+    "タスクを削除できませんでした。もう一度お試しください。",
+  // Details and the form
+  "Back to tasks": "タスク一覧に戻る",
+  "Back to task": "タスクに戻る",
+  "No description has been added.": "説明はまだありません。",
+  // The detail page's button: the verb alone, as the page shows the task (the heading stays タスクを編集).
+  "Edit task (button)": "編集",
+  "Create a task": "タスクを作成",
+  "Write it down, then make it happen.": "書き出して、実行に移しましょう。",
+  "Create task": "作成",
+  "Edit task": "タスクを編集",
+  "Make changes to keep things up to date.":
+    "内容を更新して、最新の状態に保ちましょう。",
+  "Save changes": "保存",
+  "Saving…": "保存中…",
+  "Task name": "タスク名",
+  "e.g. Prepare project proposal": "例：企画書を準備する",
+  Description: "説明",
+  Optional: "任意",
+  "Add a few details to help you get started...":
+    "取りかかりやすいように、詳細を書き添えましょう...",
+  "Required field": "必須項目",
+  "Task not found": "タスクが見つかりません",
+  // The API's messages (validation issues and errors)
+  "Task not found.": "タスクが見つかりません。",
+  "Title is required": "タイトルを入力してください",
+  "Title must be 200 characters or fewer":
+    "タイトルは200文字以内で入力してください",
+  "Description must be 2000 characters or fewer":
+    "説明は2000文字以内で入力してください",
+  "Title must be a string": "タイトルは文字列で入力してください",
+  "Description must be a string": "説明は文字列で入力してください",
+  "Status must be one of TODO, IN_PROGRESS, DONE":
+    "ステータスは「未着手」「進行中」「完了」のいずれかを選んでください",
+  "Expected an object": "リクエストの形式が正しくありません",
+  "Malformed JSON in request body": "リクエストの JSON が正しくありません",
 } as const satisfies Record<string, string>;
 
 /** An English text the pages show. A text missing from the Japanese table fails the type check. */
 export type MessageKey = keyof typeof ja;
+
+/** The English text of keys that carry a note, like "(button)": the same English, different Japanese. */
+const english: Partial<Record<MessageKey, string>> = {
+  "New task (button)": "New task",
+  "Create task (empty state)": "Create task",
+  "Edit task (button)": "Edit task",
+};
 
 const tables: Partial<Record<Locale, Readonly<Record<string, string>>>> = {
   ja,
@@ -78,7 +153,8 @@ export type Translator = {
 /** The texts of one language. Server Components get it from `getTranslator()`, client components from `useTranslator()`. */
 export function translator(locale: Locale): Translator {
   const table = tables[locale];
-  const lookup = (key: string) => table?.[key] ?? key;
+  const lookup = (key: string) =>
+    table?.[key] ?? english[key as MessageKey] ?? key;
   return {
     locale,
     t: (key, values = {}) => fill(lookup(key), values),
