@@ -8,6 +8,8 @@
       "Bash(docker compose --profile test run --rm test *)",
       "Bash(docker compose run --rm --no-deps api cargo fmt *)",
       "Bash(docker compose run --rm --no-deps api cargo clippy *)",
+      "Bash(docker compose run --rm --no-deps web pnpm *)",
+      "Bash(docker compose exec -T web sh -c *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
