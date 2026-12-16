@@ -11,6 +11,7 @@ A task management demo with the same CRUD features and a similar (simple) UI as 
 
 - `api/`: Rust API with axum, Toasty (ORM), and PostgreSQL.
 - `ios/`: SwiftUI iOS app (XcodeGen project, local `TaskKit` Swift package).
+- `web/`: Next.js web app. It calls the API from the server only (a backend for the frontend); the browser never sees the tokens.
 - `openapi/openapi.yaml`: the hand-written API contract.
 
 ### Roadmap
@@ -24,6 +25,10 @@ A task management demo with the same CRUD features and a similar (simple) UI as 
 | 4 | CI, Git hooks, accessibility, docs | Done |
 | 5 | Japanese localization, Privacy Manifest | Done |
 | 6 (optional) | Sign in with Apple, passkeys | |
+| Web 0 | Next.js scaffold, `web` Compose service, API types from the contract, token cookies and refresh in `proxy.ts` | Done |
+| Web 1 | Web sign-in and sign-out, session handling, sidebar | |
+| Web 2 | Web task CRUD screens (design system, Japanese, light / dark theme) | |
+| Web 3 | Web code checks in Git hooks and CI, docs | |
 
 Specs shared with the other sandboxes:
 
@@ -55,6 +60,7 @@ The API issues its own tokens, so Sign in with Apple and passkeys can be added l
   - `postgres-test` (profile `test`): throwaway database on tmpfs, no host port.
   - `openapi`: Swagger UI on host port 8082. Its nginx template (`docker/openapi.conf.template`, copied from `sandbox-bun-hono-react-router`) proxies `/api/` to `api:3000`, so the contract's relative `servers.url: /api` works without CORS.
   - `test` (profile `test`): runs `cargo test` with the given arguments against `postgres-test`.
+  - `web`: `pnpm install && pnpm dev` (`web/Dockerfile.dev`: Node 26 and pnpm). Port 3005 on the host, 3000 in the container. It mounts the whole repository at `/app` (so `api:types` can read `openapi/`), with `node_modules` and `.next` in named volumes (`web_node_modules`, `web_next`). `API_BASE_URL` is `http://api:3000/api`.
 - The cargo registry, git checkouts, and `api/target` live in named volumes (`cargo_registry`, `cargo_git`, `api_target`), so Linux build artifacts never land in the bind mount.
 - Environment: `PORT`, `LOG_LEVEL` (an `EnvFilter` directive, default `debug` in Compose and `info` otherwise), `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET` (at least 32 bytes; Compose sets a development-only default).
 
@@ -98,10 +104,30 @@ The API issues its own tokens, so Sign in with Apple and passkeys can be added l
 
 ## OpenAPI contract
 
-- `openapi/openapi.yaml` is ported from `sandbox-bun-hono-react-router` and edited by hand. Keep it aligned with the handlers. No code generation.
+- `openapi/openapi.yaml` is ported from `sandbox-bun-hono-react-router` and edited by hand. Keep it aligned with the handlers. The API generates nothing from it; the web app generates its TypeScript types from it (`pnpm run api:types` → `web/lib/api/schema.d.ts`, committed). Regenerate them after every edit.
 - Differences from the Hono contract: the `/auth/*` endpoints (Hono uses Keycloak), no 403 / 503 responses (no policy engine or external identity provider), `id` is `format: uuid` (a non-UUID id returns 404), and `description` has `maxLength: 2000`.
 - Messages and status codes of the task endpoints follow the Hono backend.
 - Validate it with `openapi-spec-validator` (for example in a `python` container) after edits.
+
+## Web structure (`web/`)
+
+- Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript 5, Tailwind CSS 4, pnpm. Reference project: `sandbox-nextjs` (configuration, CSP headers, Cache Components notes). Unlike it, this app has no database: every read and write goes through the API.
+- Tooling versions: TypeScript stays on 5.x and ESLint on 9.x, because `eslint-config-next` and its plugins (and `openapi-typescript`) do not accept TypeScript 7 or ESLint 10 yet; `pnpm peers check` must stay clean. Node 26 no longer ships corepack, so the image installs pnpm with npm.
+- `lib/api/client.ts`: `createApiClient(accessToken?)`, an `openapi-fetch` client typed by `lib/api/schema.d.ts`, with `cache: "no-store"`. It imports `server-only`: the browser never calls the API, so the API needs no CORS.
+- `web/AGENTS.md` is written by `next dev` (Next.js points agents to the docs bundled in `node_modules/next/dist/docs/`, which match the installed version). It is committed so the tree stays clean; do not edit it by hand.
+- `app/page.tsx`: a Web 0 status page (API health and the current user). The task list replaces it in Web 2.
+
+### Tokens and sessions
+
+- The API's access token (JWT, 15 minutes) and refresh token (30 days, single use) live in two httpOnly cookies, `access_token` and `refresh_token` (`SameSite=Lax`, `Path=/`; `Secure` and the `__Host-` prefix when `APP_URL` is HTTPS). `lib/auth/tokens.ts` holds the names, options, and the expiry check; the access cookie expires with the token.
+- `proxy.ts` refreshes before rendering, because Server Components cannot set cookies: when a refresh cookie exists and the access token is missing, unreadable, or expires within 60 seconds (`needsRefresh`, which reads `exp` without checking the signature; the API verifies tokens), it calls `POST /auth/refresh` and writes the new pair to the response (browser) and to `request.cookies` before `NextResponse.next({ request })` (the rest of this request). A 401 / 400 clears both cookies; a network or 5xx failure keeps them.
+- Single-use refresh tokens: presenting a used refresh token again revokes the whole sign-in (the API's reuse detection), and one browser can send several requests with the same expiring cookies (navigation, prefetches, Server Actions). `createRefresher` (`lib/auth/refresh.ts`) therefore shares one API call among concurrent calls with the same token, and for 30 seconds after a success hands the same new pair to late requests that still carry the old token. Rejections are remembered too; failures are not, so the next request retries. Tokens are keyed by SHA-256. The state lives in the server process (one refresher on `globalThis`, so dev reloads keep it); running several web processes would need a shared store instead.
+- Verified in Web 0 against the running API: 10 concurrent page requests with an expired access token sent exactly one refresh to the API and all rendered signed in with the same new cookies; a late request with the old refresh token got the same pair; the new refresh token kept working. Direct API calls showed why it matters: reusing a refresh token one after the other revokes the new one too (401), while the loser of a truly simultaneous race only gets 401 without revoking. The same check passed on a production build (`next build && next start`). Right after the dev server starts, requests that wait for the first compile can carry the same `Set-Cookie` twice (identical values; harmless); it does not happen once compiled or in production.
+
+### Tests and checks
+
+- Vitest (jsdom, globals) with Testing Library; `__tests__/unit/` covers the token helpers and the refresher (fake API calls and clock). No E2E tests or Storybook (decided for this sandbox).
+- ESLint (`eslint-config-next` + `eslint-config-prettier`), Prettier (defaults), and `next typegen && tsc --noEmit`. The generated `lib/api/schema.d.ts` is excluded from ESLint and Prettier.
 
 ## Toasty
 

@@ -15,3 +15,6 @@ DerivedData/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Local notes (the implementation plan); never committed
+/tmp/

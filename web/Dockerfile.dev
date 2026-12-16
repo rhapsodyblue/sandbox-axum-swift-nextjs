@@ -1,0 +1,12 @@
+# Development and test image for the Next.js web app (the `web` Compose service).
+# Node 26 no longer bundles corepack, so pnpm is installed with npm.
+FROM node:26-alpine
+
+RUN npm install -g pnpm@12.25.1
+
+ENV NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app/web
+
+EXPOSE 3000
+
+CMD ["pnpm", "dev"]

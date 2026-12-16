@@ -61,6 +61,30 @@ services:
       retries: 20
     profiles: ["test"]
 
+  # Next.js web app (BFF over the API). Talks to the API over the Compose network.
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    working_dir: /app/web
+    command: ["sh", "-c", "pnpm install && pnpm dev"]
+    ports:
+      - "3005:3000"
+    volumes:
+      # The whole repository, so `pnpm run api:types` can read openapi/openapi.yaml.
+      - .:/app
+      - web_node_modules:/app/web/node_modules
+      - web_next:/app/web/.next
+      # pnpm's package store (pnpm-workspace.yaml's storeDir), outside the bind mount.
+      - web_pnpm_store:/pnpm-store
+    environment:
+      API_BASE_URL: http://api:3000/api
+      APP_URL: http://localhost:3005
+      LOG_LEVEL: ${WEB_LOG_LEVEL:-debug}
+    depends_on:
+      api:
+        condition: service_started
+
   # Swagger UI for openapi/openapi.yaml; proxies /api/ to the API so "Try it out" works.
   openapi:
     image: swaggerapi/swagger-ui:v5.32.0
@@ -90,3 +114,6 @@ volumes:
   cargo_registry:
   cargo_git:
   api_target:
+  web_node_modules:
+  web_next:
+  web_pnpm_store:

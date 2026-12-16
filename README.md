@@ -2,13 +2,14 @@
 
 Task management app with the same CRUD features and a similar UI as
 `sandbox-nextjs`, `sandbox-bun-hono-react-router`, `sandbox-rails-hotwire`, and
-`sandbox-rails-vuejs-inertia`, built as an iOS app (Swift, SwiftUI) backed by a
-Rust API (axum, Toasty, PostgreSQL) in one repository.
+`sandbox-rails-vuejs-inertia`, built as an iOS app (Swift, SwiftUI) and a web
+app (Next.js) backed by a Rust API (axum, Toasty, PostgreSQL) in one repository.
 
 | Directory | What |
 | --- | --- |
 | `api/` | Rust API (axum + Toasty + PostgreSQL) |
 | `ios/` | iOS app (SwiftUI, XcodeGen, local `TaskKit` package) |
+| `web/` | Web app (Next.js App Router, a server-side client of the API) |
 | `openapi/openapi.yaml` | API contract, served by Swagger UI |
 
 ## Requirements
@@ -18,7 +19,7 @@ Rust API (axum, Toasty, PostgreSQL) in one repository.
 
 ## Getting started
 
-Start the API (with PostgreSQL) and Swagger UI:
+Start the API (with PostgreSQL), the web app, and Swagger UI:
 
 ```sh
 docker compose up
@@ -29,10 +30,12 @@ docker compose up
 | <http://localhost:3004/api/health> | API health check |
 | <http://localhost:3004/api/auth/password> | Sign in (`POST`; also `/api/auth/refresh`, `/api/auth/logout`, `GET /api/auth/me`) |
 | <http://localhost:3004/api/tasks> | Task API (`GET`/`POST` `/api/tasks`, `GET`/`PUT`/`DELETE` `/api/tasks/{id}`), with `Authorization: Bearer <accessToken>` |
+| <http://localhost:3005/> | Web app (work in progress: a status page until the sign-in and task screens land) |
 | <http://localhost:8082/> | Swagger UI for `openapi/openapi.yaml` (proxies `/api/` to the API) |
 
 Host ports are chosen so this sandbox can run next to the others: API 3004,
-PostgreSQL 5436, Swagger UI 8082. The API restarts on source changes (`cargo watch`).
+web 3005, PostgreSQL 5436, Swagger UI 8082. The API restarts on source changes
+(`cargo watch`); the web app reloads them (`next dev`).
 
 ## Users
 
@@ -89,6 +92,40 @@ Pass cargo test arguments after `test`, for example only the Toasty capability c
 
 ```sh
 docker compose --profile test run --rm test --test toasty_capabilities -- --nocapture
+```
+
+## Web commands
+
+The web app runs in the `web` container (Node 26, pnpm); the host needs no Node.js.
+Run one-off commands with `docker compose run --rm --no-deps web <command>`:
+
+```sh
+docker compose run --rm --no-deps web pnpm test
+```
+
+```sh
+docker compose run --rm --no-deps web pnpm run lint
+```
+
+```sh
+docker compose run --rm --no-deps web pnpm run type-check
+```
+
+```sh
+docker compose run --rm --no-deps web pnpm run format
+```
+
+After editing `openapi/openapi.yaml`, regenerate the API types (`web/lib/api/schema.d.ts`):
+
+```sh
+docker compose run --rm --no-deps web pnpm run api:types
+```
+
+After editing `web/package.json`, install the dependencies again (they live in the
+`web_node_modules` volume):
+
+```sh
+docker compose run --rm --no-deps web pnpm install
 ```
 
 ## iOS app
