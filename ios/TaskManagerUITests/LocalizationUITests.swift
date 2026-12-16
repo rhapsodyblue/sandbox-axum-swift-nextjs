@@ -61,7 +61,7 @@ final class LocalizationUITests: XCTestCase {
         type("Translate me", into: app.textFields["task_title"])
         app.buttons["task_submit"].tap()
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["ステータス：未着手"].exists)
+        XCTAssertEqual(app.buttons["task_status"].value as? String, "未着手")
         XCTAssertTrue(app.staticTexts["説明はまだありません。"].exists)
 
         // The "…" menu's label, creation date, and items.
@@ -73,7 +73,9 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(app.buttons["タスクを編集"].exists)
         app.buttons["タスクを編集"].tap()
         XCTAssertTrue(app.navigationBars["タスクを編集"].waitForExistence(timeout: 5))
-        app.navigationBars["タスクを編集"].buttons["キャンセル"].tap()
+        // ✓ is off until something changes; without changes × just closes.
+        XCTAssertFalse(app.buttons["task_submit"].isEnabled)
+        app.buttons["task_cancel"].tap()
 
         XCTAssertTrue(app.buttons["task_close"].waitForExistence(timeout: 5))
         app.buttons["task_close"].tap()
@@ -113,6 +115,25 @@ final class LocalizationUITests: XCTestCase {
         let failure = app.alerts["タスクを削除できませんでした"]
         XCTAssertTrue(failure.waitForExistence(timeout: 5))
         XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
+    }
+
+    /// A failed status change shows the translated alert and keeps the status.
+    func testStatusFailureIsJapanese() {
+        launch(failures: ["-ui-testing-fail-update"])
+        signIn()
+        app.buttons["作成"].tap()
+        type("Stay to do", into: app.textFields["task_title"])
+        app.buttons["task_submit"].tap()
+        let status = app.buttons["task_status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+
+        status.tap()
+        app.buttons["完了"].firstMatch.tap()
+        let failure = app.alerts["タスクを更新できませんでした"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
+        failure.buttons.firstMatch.tap()
+        XCTAssertEqual(status.value as? String, "未着手")
     }
 
     private func signIn() {

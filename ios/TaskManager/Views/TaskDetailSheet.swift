@@ -2,8 +2,8 @@ import SwiftUI
 import TaskKit
 
 /// A task's details in a sheet from the bottom, like Todoist's: × at the top
-/// left, and at the top right a "…" menu with the creation date, Edit task,
-/// and Delete task.
+/// left, at the top right a "…" menu with the creation date, Edit task, and
+/// Delete task, and a status button that saves the new status at once.
 struct TaskDetailSheet: View {
     @State private var model: TaskDetailModel
     @Environment(TaskStore.self) private var store
@@ -39,8 +39,17 @@ struct TaskDetailSheet: View {
         .task { await model.load() }
         .sheet(isPresented: $isEditing) {
             if let task = model.task {
-                TaskFormView(model: TaskFormModel(mode: .edit(task), store: store))
+                TaskEditSheet(model: TaskFormModel(mode: .edit(task), store: store))
             }
+        }
+        .alert(
+            "Could not update the task",
+            isPresented: Binding(
+                get: { model.statusError != nil }, set: { if !$0 { model.statusError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.statusError?.localizedMessage ?? "")
         }
         .alert(
             "Could not delete the task",
@@ -74,6 +83,38 @@ struct TaskDetailSheet: View {
         .deleteConfirmation(task: $pendingDeletion) { _ in
             if await model.delete() { dismiss() }
         }
+    }
+
+    /// The status as a glass capsule (like Todoist's Priority button). Picking
+    /// another status saves it at once; while saving the button shows the new
+    /// one and can't be used.
+    private func statusButton(_ status: TaskStatus) -> some View {
+        Menu {
+            Picker(
+                "Status",
+                selection: Binding(
+                    get: { status },
+                    set: { newStatus in Task { await model.setStatus(newStatus) } })
+            ) {
+                ForEach(TaskStatus.allCases) { status in
+                    Text(status.localizedLabel).tag(status)
+                }
+            }
+        } label: {
+            Label {
+                Text(status.localizedLabel)
+                    .foregroundStyle(AppColor.ink)
+            } icon: {
+                Image(systemName: status == .done ? "checkmark.circle" : "flag")
+                    .foregroundStyle(status.textColor)
+            }
+            .font(.subheadline)
+        }
+        .buttonStyle(.glass)
+        .disabled(model.pendingStatus != nil)
+        .accessibilityLabel("Status")
+        .accessibilityValue(status.localizedLabel)
+        .accessibilityIdentifier("task_status")
     }
 
     @ViewBuilder private var content: some View {
@@ -111,7 +152,7 @@ struct TaskDetailSheet: View {
                 .font(.body)
                 .foregroundStyle(AppColor.inkSecondary)
                 .accessibilityIdentifier("task_detail_description")
-                StatusBadge(status: task.status)
+                statusButton(model.status ?? task.status)
                     .padding(.top, 4)
             }
             .padding(.horizontal, 20)

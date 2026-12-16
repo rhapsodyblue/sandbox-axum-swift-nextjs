@@ -1,7 +1,7 @@
 import SwiftUI
 import TaskKit
 
-/// Create / edit form, shown as a sheet. The status picker appears only when editing.
+/// The create form, shown as a sheet (editing uses `TaskEditSheet`).
 struct TaskFormView: View {
     @State private var model: TaskFormModel
     private let onSaved: (TaskItem) -> Void
@@ -73,20 +73,6 @@ struct TaskFormView: View {
                     fieldError("description")
                 }
 
-                if model.isEditing {
-                    Section {
-                        Picker("Status", selection: $model.status) {
-                            ForEach(TaskStatus.allCases) { status in
-                                Text(status.localizedLabel).tag(status)
-                            }
-                        }
-                        .accessibilityIdentifier("task_status")
-                        .appListRow()
-                    } footer: {
-                        fieldError("status")
-                    }
-                }
-
             }
             .navigationTitle(Localized.message(model.navigationTitle))
             .navigationBarTitleDisplayMode(.inline)
@@ -155,13 +141,6 @@ struct TaskFormView: View {
     }
 }
 
-#Preview("Create") {
+#Preview {
     TaskFormView(model: TaskFormModel(mode: .create, store: TaskStore(api: InMemoryTaskAPI())))
-}
-
-#Preview("Edit") {
-    TaskFormView(
-        model: TaskFormModel(
-            mode: .edit(TaskItem(title: "Prepare project proposal", description: "Outline")),
-            store: TaskStore(api: InMemoryTaskAPI())))
 }

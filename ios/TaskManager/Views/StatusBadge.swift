@@ -11,16 +11,28 @@ struct StatusBadge: View {
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .foregroundStyle(colors.text)
-            .background(colors.fill.opacity(0.14), in: Capsule())
+            .foregroundStyle(status.textColor)
+            .background(status.fillColor.opacity(0.14), in: Capsule())
             .accessibilityLabel("Status: \(status.localizedLabel)")
     }
+}
 
-    private var colors: (fill: Color, text: Color) {
-        switch status {
-        case .todo: (.gray, AppColor.statusNeutral)
-        case .inProgress: (.orange, AppColor.statusWarning)
-        case .done: (.green, AppColor.statusSuccess)
+extension TaskStatus {
+    /// The design system's status text color (also the detail sheet's flag).
+    var textColor: Color {
+        switch self {
+        case .todo: AppColor.statusNeutral
+        case .inProgress: AppColor.statusWarning
+        case .done: AppColor.statusSuccess
+        }
+    }
+
+    /// The system color under the badge, at 14%.
+    var fillColor: Color {
+        switch self {
+        case .todo: .gray
+        case .inProgress: .orange
+        case .done: .green
         }
     }
 }

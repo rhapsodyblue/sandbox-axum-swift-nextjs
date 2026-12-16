@@ -37,6 +37,9 @@ enum AppEnvironment {
     /// With the in-memory APIs: creating a valid task fails with two
     /// validation issues outside the form's fields (shown together above the form).
     static let failCreateArgument = "-ui-testing-fail-create"
+    /// With the in-memory APIs: every update fails with a 409 without the API's
+    /// message (changing the status on the detail sheet shows the alert).
+    static let failUpdateArgument = "-ui-testing-fail-update"
 
     static func makeServices() -> AppServices {
         let arguments = ProcessInfo.processInfo.arguments
@@ -46,6 +49,9 @@ enum AppEnvironment {
             var failures = InMemoryTaskAPI.Failures()
             if arguments.contains(failDeleteArgument) {
                 failures.delete = .http(status: 409, message: nil)
+            }
+            if arguments.contains(failUpdateArgument) {
+                failures.update = .http(status: 409, message: nil)
             }
             if arguments.contains(failCreateArgument) {
                 failures.create = .validation([

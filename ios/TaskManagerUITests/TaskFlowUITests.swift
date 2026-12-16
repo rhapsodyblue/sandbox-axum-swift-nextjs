@@ -71,31 +71,43 @@ final class TaskFlowUITests: XCTestCase {
         XCTAssertTrue(detailTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Prepare project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "Outline and budget")
-        XCTAssertTrue(app.staticTexts["Status: To do"].exists)
+        let status = app.buttons["task_status"]
+        XCTAssertEqual(status.value as? String, "To do")
+
+        // The status button saves another status at once.
+        status.tap()
+        app.buttons["In progress"].firstMatch.tap()
+        XCTAssertTrue(status.waitForValue("In progress"))
 
         // The "…" menu shows when the task was added, then Edit task.
         app.buttons["task_more"].tap()
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Added on ")).firstMatch
                 .waitForExistence(timeout: 5))
-        // Edit title, clear the description, change the status.
         app.buttons["Edit task"].tap()
         let editBar = app.navigationBars["Edit task"]
         XCTAssertTrue(editBar.waitForExistence(timeout: 5))
+        // ✓ is off until something changes; the form has no status.
+        let save = app.buttons["task_submit"]
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertFalse(app.buttons["task_status"].exists)
+
+        // Edit the title and clear the description.
         enter("Send project proposal", into: app.textFields["task_title"], replacing: true)
         enter("", into: descriptionField, replacing: true)
-        app.buttons["task_status"].tap()
-        app.buttons["In progress"].firstMatch.tap()
-        app.buttons["task_submit"].tap()
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
 
-        XCTAssertTrue(app.staticTexts["Status: In progress"].waitForExistence(timeout: 5))
+        XCTAssertTrue(editBar.waitForNonExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Send project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "No description has been added.")
+        XCTAssertEqual(status.value as? String, "In progress")
 
-        // × closes the sheet; the list shows the edit.
+        // × closes the sheet; the list shows the edit and the status.
         app.buttons["task_close"].tap()
         let row = taskRow("Send project proposal")
         XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.hasSuffix("Status: In progress"))
         XCTAssertFalse(detailTitle.exists)
 
         // Delete from the sheet's "…" menu, after confirming.
@@ -111,6 +123,31 @@ final class TaskFlowUITests: XCTestCase {
         // The sheet closes with the task.
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["task_detail_title"].exists)
+    }
+
+    func testClosingTheEditSheetWithChangesAsksFirst() {
+        signIn()
+        XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
+        createTask("Keep my title")
+        app.buttons["task_more"].tap()
+        app.buttons["Edit task"].tap()
+        let editBar = app.navigationBars["Edit task"]
+        XCTAssertTrue(editBar.waitForExistence(timeout: 5))
+
+        enter(" changed", into: app.textFields["task_title"])
+        app.buttons["task_cancel"].tap()
+        XCTAssertTrue(app.staticTexts["Discard changes?"].waitForExistence(timeout: 5))
+        // A tap outside the popover (iPhone shows no Keep editing button; the
+        // keyboard covers the bottom) keeps the sheet and the text as they are.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Discard changes?"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(editBar.exists)
+        XCTAssertEqual(app.textFields["task_title"].value as? String, "Keep my title changed")
+
+        app.buttons["task_cancel"].tap()
+        app.buttons["Discard changes"].firstMatch.tap()
+        XCTAssertTrue(editBar.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["task_detail_title"].label, "Keep my title")
     }
 
     func testSwipeToDeleteAsksForConfirmation() {
@@ -145,6 +182,15 @@ final class TaskFlowUITests: XCTestCase {
         enter(title, into: app.textFields["task_title"])
         app.buttons["task_submit"].tap()
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
+    }
+}
+
+extension XCUIElement {
+    /// Waits until the element's accessibility value is `value`.
+    func waitForValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", value), object: self)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 }
 

@@ -28,18 +28,22 @@ final class AccessibilityAuditUITests: XCTestCase {
         let createTask: String
         let createTitle: String
         let editTask: String
-        let cancel: String
         let deleteTitle: String
         let deleteTask: String
+        let inProgress: String
+        let discardTitle: String
+        let discard: String
 
         static let english = Texts(
             language: "en", locale: "en_US", welcome: "Welcome to Task Manager", emptyList: "No tasks yet",
-            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task", cancel: "Cancel",
-            deleteTitle: "Delete task?", deleteTask: "Delete task")
+            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task",
+            deleteTitle: "Delete task?", deleteTask: "Delete task", inProgress: "In progress",
+            discardTitle: "Discard changes?", discard: "Discard changes")
         static let japanese = Texts(
             language: "ja", locale: "ja_JP", welcome: "Task Manager へようこそ", emptyList: "タスクはまだありません",
-            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集", cancel: "キャンセル",
-            deleteTitle: "タスクを削除しますか？", deleteTask: "削除")
+            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集",
+            deleteTitle: "タスクを削除しますか？", deleteTask: "削除", inProgress: "進行中",
+            discardTitle: "変更を破棄しますか？", discard: "破棄")
     }
 
     private func auditEveryScreen(in texts: Texts) throws {
@@ -77,6 +81,12 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.buttons["task_more"].waitForExistence(timeout: 5))
         try audit("detail sheet")
 
+        app.buttons["task_status"].tap()
+        XCTAssertTrue(app.buttons[texts.inProgress].waitForExistence(timeout: 5))
+        try audit("status menu")
+        app.buttons[texts.inProgress].firstMatch.tap()
+        XCTAssertTrue(app.buttons["task_status"].waitForValue(texts.inProgress))
+
         app.buttons["task_more"].tap()
         XCTAssertTrue(app.buttons[texts.editTask].waitForExistence(timeout: 5))
         try audit("more menu")
@@ -91,8 +101,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["task_more"].tap()
         app.buttons[texts.editTask].tap()
         XCTAssertTrue(app.navigationBars[texts.editTask].waitForExistence(timeout: 5))
-        try audit("edit form")
-        app.navigationBars[texts.editTask].buttons[texts.cancel].tap()
+        try audit("edit sheet")
+        app.textFields["task_title"].tap()
+        app.textFields["task_title"].typeText(" again")
+        try audit("edit sheet with changes")
+        app.buttons["task_cancel"].tap()
+        XCTAssertTrue(app.staticTexts[texts.discardTitle].waitForExistence(timeout: 5))
+        try audit("discard confirmation")
+        app.buttons[texts.discard].firstMatch.tap()
 
         XCTAssertTrue(app.buttons["task_close"].waitForExistence(timeout: 5))
         app.buttons["task_close"].tap()
@@ -144,11 +160,6 @@ final class AccessibilityAuditUITests: XCTestCase {
         if issue.auditType == .textClipped,
             [.textField, .secureTextField].contains(element.elementType)
         {
-            return true
-        }
-        // The Form picker's label ("Status") is laid out by the system.
-        let picker = app.buttons["task_status"]
-        if issue.auditType == .dynamicType, picker.exists, picker.frame.contains(element.frame) {
             return true
         }
         return false

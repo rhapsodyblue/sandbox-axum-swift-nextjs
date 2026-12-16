@@ -81,6 +81,16 @@
         }
       }
     },
+    "Could not update the task" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを更新できませんでした"
+          }
+        }
+      }
+    },
     "Create a task" : {
       "localizations" : {
         "ja" : {
@@ -211,6 +221,26 @@
         }
       }
     },
+    "Discard changes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄"
+          }
+        }
+      }
+    },
+    "Discard changes?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を破棄しますか？"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ja" : {
@@ -287,6 +317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リフレッシュトークンが無効か、有効期限が切れています"
+          }
+        }
+      }
+    },
+    "Keep editing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集を続ける"
           }
         }
       }

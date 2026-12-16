@@ -8,10 +8,12 @@ public actor InMemoryTaskAPI: TaskAPI {
     /// failures that the rules above never produce.
     public struct Failures: Sendable {
         public var create: APIError?
+        public var update: APIError?
         public var delete: APIError?
 
-        public init(create: APIError? = nil, delete: APIError? = nil) {
+        public init(create: APIError? = nil, update: APIError? = nil, delete: APIError? = nil) {
             self.create = create
+            self.update = update
             self.delete = delete
         }
     }
@@ -51,6 +53,7 @@ public actor InMemoryTaskAPI: TaskAPI {
     }
 
     public func updateTask(id: UUID, _ request: UpdateTaskRequest) async throws(APIError) -> TaskItem {
+        if let error = failures.update { throw error }
         var titleToCheck: String?
         if case .set(let title) = request.title { titleToCheck = title }
         var descriptionToCheck: String?

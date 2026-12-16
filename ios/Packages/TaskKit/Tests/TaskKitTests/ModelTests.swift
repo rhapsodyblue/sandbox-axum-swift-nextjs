@@ -13,6 +13,33 @@ struct FailingTaskAPI: TaskAPI {
     func deleteTask(id: UUID) async throws(APIError) { throw error }
 }
 
+/// An in-memory `TaskAPI` whose updates wait until `release()`, so a test can
+/// look at a model while its request is in flight.
+actor GatedUpdateTaskAPI: TaskAPI {
+    private let inner: InMemoryTaskAPI
+    private var waiting: CheckedContinuation<Void, Never>?
+
+    init(tasks: [TaskItem]) { inner = InMemoryTaskAPI(tasks: tasks) }
+
+    var isWaiting: Bool { waiting != nil }
+
+    func release() {
+        waiting?.resume()
+        waiting = nil
+    }
+
+    func listTasks() async throws(APIError) -> [TaskItem] { try await inner.listTasks() }
+    func getTask(id: UUID) async throws(APIError) -> TaskItem { try await inner.getTask(id: id) }
+    func createTask(_ request: CreateTaskRequest) async throws(APIError) -> TaskItem {
+        try await inner.createTask(request)
+    }
+    func updateTask(id: UUID, _ request: UpdateTaskRequest) async throws(APIError) -> TaskItem {
+        await withCheckedContinuation { waiting = $0 }
+        return try await inner.updateTask(id: id, request)
+    }
+    func deleteTask(id: UUID) async throws(APIError) { try await inner.deleteTask(id: id) }
+}
+
 @MainActor
 @Suite struct TaskStoreTests {
     @Test func loadsTasksNewestFirstAndKeepsThemInSync() async throws {
@@ -101,6 +128,44 @@ struct FailingTaskAPI: TaskAPI {
         #expect(try await failing.listTasks().map(\.title) == ["Kept"])
     }
 
+    @Test func setStatusSavesAtOnceAndShowsTheNewStatusWhileSaving() async throws {
+        let task = TaskItem(title: "Status", status: .todo)
+        let api = GatedUpdateTaskAPI(tasks: [task])
+        let store = TaskStore(api: api)
+        await store.loadTasks()
+        let model = TaskDetailModel(id: task.id, store: store)
+
+        let saving = Task { await model.setStatus(.inProgress) }
+        while await !api.isWaiting { await Task.yield() }
+        #expect(model.pendingStatus == .inProgress)
+        #expect(model.status == .inProgress)
+        // A second change while saving is ignored.
+        await model.setStatus(.done)
+        await api.release()
+        await saving.value
+
+        #expect(model.pendingStatus == nil)
+        #expect(model.status == .inProgress)
+        #expect(store.task(id: task.id)?.status == .inProgress)
+        #expect(model.statusError == nil)
+    }
+
+    @Test func setStatusFallsBackToTheStoredStatusWhenSavingFails() async throws {
+        let task = TaskItem(title: "Status", status: .done)
+        let store = TaskStore(api: InMemoryTaskAPI(tasks: [task], failures: .init(update: .transport("x"))))
+        await store.loadTasks()
+        let model = TaskDetailModel(id: task.id, store: store)
+
+        await model.setStatus(.todo)
+        #expect(model.status == .done)
+        #expect(model.statusError == .transport("x"))
+
+        // The same status sends nothing.
+        model.statusError = nil
+        await model.setStatus(.done)
+        #expect(model.statusError == nil)
+    }
+
     @Test func deleteKeepsAnErrorWithoutAMessage() async {
         // A 4xx without the API's `error` text: the app builds the sentence from the status.
         let error = APIError.http(status: 409, message: nil)
@@ -140,8 +205,8 @@ struct FailingTaskAPI: TaskAPI {
         #expect(form.formError == nil)
     }
 
-    @Test func editSendsEveryFieldAndClearsTheDescription() async throws {
-        let original = TaskItem(title: "Old", description: "Old details")
+    @Test func editSendsTitleAndDescriptionAndClearsTheDescription() async throws {
+        let original = TaskItem(title: "Old", description: "Old details", status: .inProgress)
         let store = TaskStore(api: InMemoryTaskAPI(tasks: [original]))
         await store.loadTasks()
 
@@ -152,12 +217,33 @@ struct FailingTaskAPI: TaskAPI {
 
         form.title = "New"
         form.description = ""
-        form.status = .inProgress
         let task = try #require(await form.submit())
         #expect(task.title == "New")
         #expect(task.description == nil)
+        // The status is not part of the form; it stays as it was.
         #expect(task.status == .inProgress)
         #expect(store.task(id: original.id) == task)
+    }
+
+    @Test func hasChangesComparesTrimmedValues() {
+        let original = TaskItem(title: "Title", description: "Details")
+        let edit = TaskFormModel(mode: .edit(original), store: TaskStore(api: InMemoryTaskAPI()))
+        #expect(!edit.hasChanges)
+        edit.title = " Title  "
+        edit.description = "Details\n"
+        #expect(!edit.hasChanges, "whitespace alone is no change")
+        edit.description = ""
+        #expect(edit.hasChanges)
+        edit.description = "Details"
+        edit.title = "Other"
+        #expect(edit.hasChanges)
+
+        let create = TaskFormModel(mode: .create, store: TaskStore(api: InMemoryTaskAPI()))
+        #expect(!create.hasChanges)
+        create.description = "  "
+        #expect(!create.hasChanges)
+        create.title = "A"
+        #expect(create.hasChanges)
     }
 
     @Test func showsAPIValidationAndOtherErrors() async {
