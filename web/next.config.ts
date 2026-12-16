@@ -31,8 +31,10 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
 ];
 
+// No `cacheComponents`: every page depends on the request (the session cookies, and the root layout's
+// `<html lang>` and theme class), so there is no static shell to keep, and Cache Components would
+// require each of those reads to sit inside <Suspense>.
 const nextConfig: NextConfig = {
-  cacheComponents: true,
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

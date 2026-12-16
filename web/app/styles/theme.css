@@ -1,0 +1,179 @@
+/* Theme tokens from the personal web app design system ("Webアプリ", framework neutral): its `:root`
+   and `.dark` values, the brand blues, the status colors, and the depth shadows. Copied from
+   sandbox-rails-api-vuejs (web/src/styles/theme.css, 2026-12-16), which brightens the dark text and
+   strengthens the status badges like the design system's web values. The dark values apply under
+   `<html class="dark">`, which the root layout sets from the `theme` cookie (Dark), or the inline script
+   before the first paint (System and `prefers-color-scheme: dark`). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
+  --color-destructive-solid-hover: var(--destructive-solid-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-gradient-start: var(--primary-gradient-start);
+  --color-primary-gradient-end: var(--primary-gradient-end);
+  --color-primary-gradient-end-hover: var(--primary-gradient-end-hover);
+  --color-primary-gradient-foreground: var(--primary-gradient-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-overlay: var(--overlay);
+  --color-prussian-blue: #003153;
+  --color-blue-700: #045486;
+  --color-blue-600: #07659f;
+  --color-blue-500: #157eb8;
+  --color-sky-blue: #26a9ea;
+  --color-blue-100: #e2f3fb;
+  --color-blue-50: #f0f8fc;
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-required: var(--required);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Depth (the design system's three levels): --ring-card (level 0: cards, alerts, the sign-in card),
+   --shadow-1 (level 1: menus; unused so far), --shadow-2 (level 2: dialogs, over the --overlay
+   backdrop). Use them as `shadow-(--ring-card)`. In dark mode the surfaces get lighter instead of
+   casting shadows. */
+:root {
+  color-scheme: light;
+  --background: #f7f9fb;
+  --foreground: #0f1d2a;
+  --card: #ffffff;
+  --card-foreground: #0f1d2a;
+  --popover: #ffffff;
+  --popover-foreground: #0f1d2a;
+  --primary: #07659f;
+  --primary-foreground: #ffffff;
+  /* The primary button's gradient (blue-700 to blue-500, like the iOS app), the same in both modes. */
+  --primary-gradient-start: #045486;
+  --primary-gradient-end: #157eb8;
+  --primary-gradient-end-hover: #07659f;
+  --primary-gradient-foreground: #ffffff;
+  --secondary: #e2f3fb;
+  --secondary-foreground: #07659f;
+  --muted: #f1f4f7;
+  --muted-foreground: #5a6876;
+  --accent: #e2f3fb;
+  --accent-foreground: #07659f;
+  --destructive: #b4423e;
+  /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
+     mode needs its own red: the design system's light pink --destructive cannot carry white text. */
+  --destructive-solid: #c94a42;
+  /* Clearly lighter on hover, like Todoist's: 3:1 or more with the white text (a passing state of
+     a bold label that reads 4.5:1 or more at rest). */
+  --destructive-solid-hover: #e0574d;
+  --destructive-solid-foreground: #ffffff;
+  --border: #e2e8ee;
+  --input: #cbd5df;
+  --ring: #157eb8;
+  --brand: #003153;
+  --brand-foreground: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f1d2a;
+  --sidebar-border: #e6ebf0;
+  --sidebar-accent: #ebebeb;
+  --sidebar-accent-foreground: #0f1d2a;
+  --overlay: rgba(0, 0, 0, 0.32);
+  --ring-card: 0 0 0 1px rgba(15, 29, 42, 0.1);
+  --shadow-1:
+    0 0 0 1px rgba(15, 29, 42, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+  --shadow-2:
+    0 0 0 1px rgba(15, 29, 42, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.16);
+  --neutral-bg: #e2e8f0;
+  --neutral-fg: #334155;
+  --warning-bg: oklch(92.4% 0.065 83);
+  --warning-fg: oklch(47% 0.157 37.304);
+  --success-bg: oklch(90.5% 0.093 164.15);
+  --success-fg: oklch(43.2% 0.095 166.913);
+  --required: oklch(58.6% 0.253 17.585);
+  --radius: 0.625rem;
+}
+
+/* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits. This app
+   brightens its text for legibility, like Todoist: the text colors #e6e6e6 → #f5f5f5, muted text
+   #a3a3a3 → #b8b8b8. The status badges (both themes) have stronger fills and text than the design
+   system's pale ones, so they read at a glance: see the light values above and these. */
+:root.dark {
+  color-scheme: dark;
+  --background: #1f1f1f;
+  --foreground: #f5f5f5;
+  --card: #262626;
+  --card-foreground: #f5f5f5;
+  --popover: #2a2a2a;
+  --popover-foreground: #f5f5f5;
+  --primary: #26a9ea;
+  --primary-foreground: #1f1f1f;
+  --secondary: #13344c;
+  --secondary-foreground: #e2f3fb;
+  --muted: #2e2e2e;
+  --muted-foreground: #b8b8b8;
+  --accent: #13344c;
+  --accent-foreground: #e2f3fb;
+  --destructive: #f28b85;
+  --destructive-solid: #c4473f;
+  --destructive-solid-hover: #e5675c;
+  --border: #3b3b3b;
+  --input: #525252;
+  --ring: #26a9ea;
+  --brand: #f5f5f5;
+  --brand-foreground: #ffffff;
+  --sidebar: #262626;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-border: #2e2e2e;
+  --sidebar-accent: #333333;
+  --sidebar-accent-foreground: #f5f5f5;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --ring-card: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --neutral-bg: #474747;
+  --neutral-fg: #f0f0f0;
+  --warning-bg: oklch(38% 0.09 50);
+  --warning-fg: oklch(90.5% 0.11 80);
+  --success-bg: oklch(37% 0.075 166);
+  --success-fg: oklch(90.5% 0.1 166);
+  --required: oklch(72% 0.19 17);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply m-0 min-h-screen min-w-[360px] bg-background font-sans text-foreground antialiased;
+  }
+}

@@ -26,7 +26,7 @@ A task management demo with the same CRUD features and a similar (simple) UI as 
 | 5 | Japanese localization, Privacy Manifest | Done |
 | 6 (optional) | Sign in with Apple, passkeys | |
 | Web 0 | Next.js scaffold, `web` Compose service, API types from the contract, token cookies and refresh in `proxy.ts` | Done |
-| Web 1 | Web sign-in and sign-out, session handling, sidebar | |
+| Web 1 | Web log in and log out, session handling, sidebar, theme switch, Japanese | Done |
 | Web 2 | Web task CRUD screens (design system, Japanese, light / dark theme) | |
 | Web 3 | Web code checks in Git hooks and CI, docs | |
 
@@ -111,11 +111,30 @@ The API issues its own tokens, so Sign in with Apple and passkeys can be added l
 
 ## Web structure (`web/`)
 
-- Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript 5, Tailwind CSS 4, pnpm. Reference project: `sandbox-nextjs` (configuration, CSP headers, Cache Components notes). Unlike it, this app has no database: every read and write goes through the API.
+- Next.js 16 (App Router, without `cacheComponents`), React 19, TypeScript 5, Tailwind CSS 4, pnpm. Reference project: `sandbox-nextjs` (configuration, CSP headers, Cache Components notes). Unlike it, this app has no database: every read and write goes through the API.
 - Tooling versions: TypeScript stays on 5.x and ESLint on 9.x, because `eslint-config-next` and its plugins (and `openapi-typescript`) do not accept TypeScript 7 or ESLint 10 yet; `pnpm peers check` must stay clean. Node 26 no longer ships corepack, so the image installs pnpm with npm.
 - `lib/api/client.ts`: `createApiClient(accessToken?)`, an `openapi-fetch` client typed by `lib/api/schema.d.ts`, with `cache: "no-store"`. It imports `server-only`: the browser never calls the API, so the API needs no CORS.
 - `web/AGENTS.md` is written by `next dev` (Next.js points agents to the docs bundled in `node_modules/next/dist/docs/`, which match the installed version). It is committed so the tree stays clean; do not edit it by hand.
-- `app/page.tsx`: a Web 0 status page (API health and the current user). The task list replaces it in Web 2.
+- `cacheComponents` is off: every page depends on the request (session cookies, and the root layout's `<html lang>` and theme class), so there is no static shell to keep, and Cache Components would require each of those reads inside `<Suspense>`.
+- Routes: `app/layout.tsx` (root: `<html lang>`, theme class and script, `LocaleProvider`), `app/login/page.tsx` (no sidebar), and the `app/(app)/` route group for logged-in pages, whose `layout.tsx` renders the sidebar. `app/(app)/page.tsx` shows the heading only until the task list lands in Web 2.
+- UI primitives: `lib/ui.ts` holds the design system's Tailwind class sets for buttons (`button(variant, size)`: `default` gradient, `outline`, `ghost`, `destructiveSolid`), fields, and cards, copied from sandbox-rails-api-vuejs (itself from the kmp web app); `app/styles/theme.css` holds the tokens (`:root` and `:root.dark`) from the same place. There is no shadcn/ui or tailwind-merge: pick a variant or size instead of overriding classes. Components: `components/layout/` (`Sidebar`, `UserMenu`, `ThemeSwitcher`, `AppMark`), `components/ui/` (`AlertMessage`, `FieldError` + `invalid()`), `components/auth/login-form.tsx`. Icons: `lucide-react`, `aria-hidden`.
+- Texts follow this repository's iOS app, which follows sandbox-rails-hotwire: "Welcome to Task Manager", "Sign in to create and manage your tasks.", "Email address", "Log in" / "Logging in…", "Signed in as EMAIL (admin)", "Log out" (ghost, never red). `<title>` is "Page · Task Manager".
+
+### Language
+
+- English is the development language, Japanese the only translation. The language comes from `Accept-Language` (`negotiateLocale`, highest `q` first, English by default); there is no switcher. `lib/i18n/messages.ts` is a typed table keyed by the English text (a key without Japanese fails the type check); the Japanese follows the iOS app's String Catalog, which is canonical. `translator(locale)` gives `t`, `tParts` (markup around a value), and `translateMessage` (the API's English messages; unknown ones stay English).
+- Server Components use `await getTranslator()` (`lib/i18n/server.ts`, cached per request); client components use `useTranslator()` under the root layout's `LocaleProvider`. Actions and `lib/` return English messages; components translate them when rendering.
+
+### Theme
+
+- System (default), Light, or Dark in the sidebar's account section (`ThemeSwitcher`, a radio group: arrow keys move the choice). The choice is the `theme` cookie (not httpOnly; the switcher writes it; System deletes it), so the server renders `<html class="dark">` for Dark. For System, `THEME_SCRIPT` (`lib/theme.ts`, inline in `<head>`, allowed by the CSP's `'unsafe-inline'`) follows `prefers-color-scheme` before the first paint, and the switcher follows OS changes. `<html>` has `suppressHydrationWarning` because of that script.
+
+### Logging in and out
+
+- `logIn` (Server Action, `lib/actions/auth.ts`, used with `useActionState`): `logInWithPassword` (`lib/auth/log-in.ts`) checks both fields like the API (non-blank, the API's messages), calls `POST /auth/password`, and maps 400 issues to fields, 401 to the API's message ("Try another email address or password."), 5xx and network errors to the shared messages. On success it writes the token cookies and redirects to the sanitized `returnTo` (`lib/auth/return-to.ts`, from sandbox-nextjs). The email is kept after a failure; the password is not.
+- `logOut` (Server Action, the sidebar's form): `POST /auth/logout` with the refresh token (ignored when the API is unreachable), clears the cookies, redirects to `/login`.
+- `proxy.ts` sends requests without a refresh cookie to `/login?returnTo=<path>`, and requests whose refresh was rejected to `/login?returnTo=<path>&reason=expired` (clearing the cookies), which shows "Your session has expired. Please log in again." until the next attempt (`loginRedirect`). `/login` itself stays public, and redirects to `returnTo` when the user is already logged in (unless `reason=expired`).
+- `lib/auth/dal.ts`: `getCurrentUser()` (`GET /auth/me`, once per request with `cache()`; null on 401, throws on other failures) and `requireUser()` (redirects to `/login`, with `reason=expired` when a refresh cookie was present). Every logged-in page and every Server Action that touches user data calls `requireUser()`; the sidebar's `UserMenu` does too, and shows "(admin)" from the role in `/auth/me`.
 
 ### Tokens and sessions
 
@@ -126,7 +145,7 @@ The API issues its own tokens, so Sign in with Apple and passkeys can be added l
 
 ### Tests and checks
 
-- Vitest (jsdom, globals) with Testing Library; `__tests__/unit/` covers the token helpers and the refresher (fake API calls and clock). No E2E tests or Storybook (decided for this sandbox).
+- Vitest (jsdom, globals) with Testing Library; `__tests__/unit/` covers the token helpers, the refresher (fake API calls and clock), `returnTo` and the login redirect, `logInWithPassword`, and the language table; `__tests__/components/` the login form (actions passed as a prop; `lib/actions/auth` is mocked because it imports server-only modules) and the theme switcher. `test/render.tsx` has `renderIn(locale, ui)`. No E2E tests or Storybook (decided for this sandbox).
 - ESLint (`eslint-config-next` + `eslint-config-prettier`), Prettier (defaults), and `next typegen && tsc --noEmit`. The generated `lib/api/schema.d.ts` is excluded from ESLint and Prettier.
 
 ## Toasty

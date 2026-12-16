@@ -1,6 +1,2 @@
 @import "tailwindcss";
-
-/* The design system's tokens and components arrive in Phase 2. */
-:root {
-  font-family: system-ui, sans-serif;
-}
+@import "./styles/theme.css";

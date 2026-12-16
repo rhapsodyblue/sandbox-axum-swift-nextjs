@@ -30,7 +30,7 @@ docker compose up
 | <http://localhost:3004/api/health> | API health check |
 | <http://localhost:3004/api/auth/password> | Sign in (`POST`; also `/api/auth/refresh`, `/api/auth/logout`, `GET /api/auth/me`) |
 | <http://localhost:3004/api/tasks> | Task API (`GET`/`POST` `/api/tasks`, `GET`/`PUT`/`DELETE` `/api/tasks/{id}`), with `Authorization: Bearer <accessToken>` |
-| <http://localhost:3005/> | Web app (work in progress: a status page until the sign-in and task screens land) |
+| <http://localhost:3005/> | Web app: log in as a development user (see Users); the task screens are in progress |
 | <http://localhost:8082/> | Swagger UI for `openapi/openapi.yaml` (proxies `/api/` to the API) |
 
 Host ports are chosen so this sandbox can run next to the others: API 3004,
