@@ -1,18 +1,27 @@
 #!/bin/sh
-# Git pre-commit hook: checks the formatting of staged Rust and Swift files.
+# Git pre-commit hook: checks the formatting of staged Rust, Swift, and web files.
 # Enable it once per clone with `git config core.hooksPath .githooks`.
 #
 # - Rust: `cargo fmt --check` in the `api` container (Docker must be running).
 # - Swift: `swift format lint --strict` with ios/.swift-format (needs Xcode).
+# - Web: Prettier (`--check`) and ESLint on the staged files under web/, in the
+#   `web` container (Docker must be running).
 #
 # It checks the working tree copies of the staged files. Fix with
-# `docker compose run --rm --no-deps api cargo fmt` or
-# `xcrun swift format format -i <files>`. Skip once with `git commit --no-verify`.
+# `docker compose run --rm --no-deps api cargo fmt`,
+# `xcrun swift format format -i <files>`, or
+# `docker compose run --rm --no-deps web pnpm run format` (ESLint findings are
+# fixed by hand or with `pnpm run lint:fix`). Type checks and tests are left to
+# CI because they are slow. Skip once with `git commit --no-verify`.
 set -eu
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 rust=$(printf '%s\n' "$staged" | grep -E '^api/.*\.rs$' || true)
 swift=$(printf '%s\n' "$staged" | grep -E '^ios/.*\.swift$' || true)
+# Paths relative to web/, where the tools run. Prettier skips files it cannot
+# format and those in .prettierignore; ESLint takes only scripts.
+web=$(printf '%s\n' "$staged" | sed -n 's|^web/||p')
+web_scripts=$(printf '%s\n' "$web" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$' || true)
 status=0
 
 if [ -n "$rust" ]; then
@@ -30,7 +39,28 @@ if [ -n "$swift" ]; then
   xcrun swift format lint --strict $swift || status=1
 fi
 
+# Runs a command in web/: directly inside a container, otherwise in `web`.
+in_web() {
+  if [ -f /.dockerenv ]; then
+    (cd web && "$@")
+  else
+    docker compose run --rm --no-deps -T web "$@"
+  fi
+}
+
+if [ -n "$web" ]; then
+  echo "pre-commit: prettier --check (web)"
+  # shellcheck disable=SC2086 # one file per word; paths have no spaces
+  in_web pnpm exec prettier --check --ignore-unknown $web || status=1
+fi
+
+if [ -n "$web_scripts" ]; then
+  echo "pre-commit: eslint (web)"
+  # shellcheck disable=SC2086 # one file per word; paths have no spaces
+  in_web pnpm exec eslint --no-warn-ignored $web_scripts || status=1
+fi
+
 if [ "$status" -ne 0 ]; then
-  echo "pre-commit: formatting check failed (see above)." >&2
+  echo "pre-commit: checks failed (see above)." >&2
 fi
 exit "$status"

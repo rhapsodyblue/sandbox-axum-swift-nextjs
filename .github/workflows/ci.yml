@@ -40,6 +40,40 @@ jobs:
         if: failure()
         run: docker compose --profile test logs --no-color
 
+  # The web app in its development image, as in development (README, "Web commands").
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build the development image
+        run: docker compose build web
+
+      - name: Install dependencies
+        run: docker compose run --rm --no-deps -T web pnpm install --frozen-lockfile
+
+      - name: Check the generated API types
+        run: |
+          docker compose run --rm --no-deps -T web pnpm run api:types
+          git diff --exit-code -- web/lib/api/schema.d.ts
+
+      - name: Type check
+        run: docker compose run --rm --no-deps -T web pnpm run type-check
+
+      - name: Lint
+        run: docker compose run --rm --no-deps -T web pnpm run lint
+
+      - name: Check formatting
+        run: docker compose run --rm --no-deps -T web pnpm run format:check
+
+      - name: Test
+        run: docker compose run --rm --no-deps -T web pnpm test
+
+      - name: Build
+        run: docker compose run --rm --no-deps -T web pnpm run build
+
   openapi:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -14,7 +14,7 @@ app (Next.js) backed by a Rust API (axum, Toasty, PostgreSQL) in one repository.
 
 ## Requirements
 
-- Docker Desktop (or another Docker Compose-compatible engine). The host needs no Rust toolchain.
+- Docker Desktop (or another Docker Compose-compatible engine). The host needs no Rust toolchain or Node.js.
 - Xcode 27 or later with an iOS simulator, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), for the iOS app.
 
 ## Getting started
@@ -177,11 +177,14 @@ cd ios && xcodebuild -exportLocalizations -project TaskManager.xcodeproj -scheme
 ## Code checks
 
 CI (`.github/workflows/ci.yml`) runs only when started from the Actions tab
-("Run workflow"); its automatic triggers are commented out. It checks Rust formatting, Clippy, and tests; OpenAPI validation; Swift formatting, the
-TaskKit tests, and the app's unit, UI, and accessibility tests on a simulator.
+("Run workflow"); its automatic triggers are commented out. It checks Rust formatting, Clippy, and tests; OpenAPI validation; the web app's
+generated API types, type check, ESLint, Prettier, tests, and production build;
+Swift formatting, the TaskKit tests, and the app's unit, UI, and accessibility
+tests on a simulator.
 
 Enable the pre-commit hook once per clone. It checks the formatting of staged
-Rust files (in the `api` container, so Docker must be running) and Swift files:
+Rust files (in the `api` container, so Docker must be running) and Swift files,
+and runs Prettier and ESLint on staged web files (in the `web` container):
 
 ```sh
 git config core.hooksPath .githooks
@@ -191,6 +194,12 @@ Fix Rust formatting:
 
 ```sh
 docker compose run --rm --no-deps api cargo fmt
+```
+
+Fix web formatting (ESLint findings: fix them by hand, or try `pnpm run lint:fix`):
+
+```sh
+docker compose run --rm --no-deps web pnpm run format
 ```
 
 Fix Swift formatting (config: `ios/.swift-format`):
