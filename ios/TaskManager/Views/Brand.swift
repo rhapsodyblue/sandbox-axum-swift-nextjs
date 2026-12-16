@@ -14,6 +14,18 @@ enum Brand {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
+
+    /// The primary buttons' fill: blue-700 to blue-500, reached at 60%, then
+    /// flat (`GradientButtonStyle`, the round + and ↑ buttons). White text on
+    /// it passes 4.5:1 in both modes.
+    static let buttonGradient = LinearGradient(
+        stops: [
+            .init(color: AppColor.gradientStart, location: 0),
+            .init(color: AppColor.gradientEnd, location: 0.6),
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
 }
 
 /// The iOS design system's app colors (Resources/Assets.xcassets, light and

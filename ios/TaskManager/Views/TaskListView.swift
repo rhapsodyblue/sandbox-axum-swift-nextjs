@@ -7,8 +7,6 @@ struct TaskListView: View {
 
     /// The task whose detail sheet is open.
     @State private var selection: SelectedTask?
-    /// A task just created; its details open once the create sheet is gone.
-    @State private var createdTaskID: UUID?
     @State private var isCreating = false
     @State private var pendingDeletion: TaskItem?
     @State private var deleteError: String?
@@ -44,35 +42,30 @@ struct TaskListView: View {
             }
         }
         .appListBackground()
+        // Room below the last row, so the round + button never covers it.
+        .contentMargins(.bottom, 88, for: .scrollContent)
         .accessibilityIdentifier("tasks")
         .overlay { overlay }
+        .overlay(alignment: .bottomTrailing) {
+            NewTaskButton { isCreating = true }
+                .padding(.trailing, 20)
+                .padding(.bottom, 12)
+        }
         .navigationTitle("Tasks")
-        // Actions sit in the bottom toolbar, within reach of the thumb.
+        // The account menu sits in the bottom toolbar; New task is the round
+        // button above it, at the bottom right (like Todoist's).
         .toolbar {
             ToolbarItem(placement: .bottomBar) { accountMenu }
             ToolbarSpacer(.flexible, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) {
-                Button("New task", systemImage: "plus") { isCreating = true }
-                    .buttonStyle(.borderedProminent)
-            }
         }
         .task {
             if store.listState == .idle { await store.loadTasks() }
         }
         .refreshable { await store.loadTasks() }
-        .sheet(
-            isPresented: $isCreating,
-            onDismiss: {
-                // Like the web apps, show the new task after creating it.
-                if let id = createdTaskID {
-                    createdTaskID = nil
-                    selection = SelectedTask(id: id)
-                }
-            }
-        ) {
-            TaskFormView(model: TaskFormModel(mode: .create, store: store)) { task in
-                createdTaskID = task.id
-            }
+        // Like Todoist's quick add: after creating, the list stays (the new
+        // task comes first).
+        .sheet(isPresented: $isCreating) {
+            TaskQuickAddSheet(model: TaskFormModel(mode: .create, store: store))
         }
         .sheet(item: $selection) { selected in
             TaskDetailSheet(model: TaskDetailModel(id: selected.id, store: store))
@@ -134,6 +127,26 @@ struct TaskListView: View {
                 }
             }
         }
+    }
+}
+
+/// The round + button at the bottom right, filled like the primary buttons.
+private struct NewTaskButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(Brand.buttonGradient))
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+        .contentShape(.circle)
+        .accessibilityLabel("New task")
+        .accessibilityIdentifier("task_new")
     }
 }
 

@@ -52,15 +52,19 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["タスクはまだありません"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars["タスク"].exists)
 
-        // TaskFormModel's texts and TaskValidator's message.
+        // The quick add's texts and TaskValidator's message.
         app.buttons["作成"].tap()
-        XCTAssertTrue(app.navigationBars["タスクを作成"].waitForExistence(timeout: 5))
+        let title = app.textFields["task_title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.placeholderValue, "例：企画書を準備する")
+        XCTAssertEqual(app.buttons["task_submit"].label, "作成")
+        type(String(repeating: "a", count: 201), into: title)
         app.buttons["task_submit"].tap()
-        XCTAssertTrue(app.staticTexts["タイトルを入力してください"].waitForExistence(timeout: 5))
-
-        type("Translate me", into: app.textFields["task_title"])
+        XCTAssertTrue(app.staticTexts["タイトルは200文字以内で入力してください"].waitForExistence(timeout: 5))
+        // The title has the focus again, with the cursor at the end.
+        title.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 201) + "Translate me")
         app.buttons["task_submit"].tap()
-        XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
+        openTask("Translate me")
         XCTAssertEqual(app.buttons["task_status"].value as? String, "未着手")
         XCTAssertTrue(app.staticTexts["説明はまだありません。"].exists)
 
@@ -102,10 +106,7 @@ final class LocalizationUITests: XCTestCase {
     func testDeleteFailureWithoutAMessageIsJapanese() {
         launch(failures: ["-ui-testing-fail-delete"])
         signIn()
-        app.buttons["作成"].tap()
-        type("Keep me", into: app.textFields["task_title"])
-        app.buttons["task_submit"].tap()
-        XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
+        createTask("Keep me")
 
         app.buttons["task_more"].tap()
         app.buttons["削除"].tap()
@@ -121,9 +122,7 @@ final class LocalizationUITests: XCTestCase {
     func testStatusFailureIsJapanese() {
         launch(failures: ["-ui-testing-fail-update"])
         signIn()
-        app.buttons["作成"].tap()
-        type("Stay to do", into: app.textFields["task_title"])
-        app.buttons["task_submit"].tap()
+        createTask("Stay to do")
         let status = app.buttons["task_status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
 
@@ -134,6 +133,21 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
         failure.buttons.firstMatch.tap()
         XCTAssertEqual(status.value as? String, "未着手")
+    }
+
+    /// Creates a task with the empty state's quick add and opens its sheet.
+    private func createTask(_ title: String) {
+        app.buttons["作成"].tap()
+        type(title, into: app.textFields["task_title"])
+        app.buttons["task_submit"].tap()
+        openTask(title)
+    }
+
+    private func openTask(_ title: String) {
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
     }
 
     private func signIn() {

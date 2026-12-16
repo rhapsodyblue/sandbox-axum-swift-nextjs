@@ -54,19 +54,31 @@ final class TaskFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Create and manage your tasks."].exists)
 
-        // Create: the empty title is rejected on the client.
+        // Quick add from the empty state: the title is focused, and ↑ is off
+        // while the title is blank.
         app.buttons["Create task"].tap()
-        let createBar = app.navigationBars["Create a task"]
-        XCTAssertTrue(createBar.waitForExistence(timeout: 5))
+        let title = app.textFields["task_title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.value(forKey: "hasKeyboardFocus") as? Bool, true)
+        let submit = app.buttons["task_submit"]
+        XCTAssertFalse(submit.isEnabled)
+        title.typeText("   ")
+        XCTAssertFalse(submit.isEnabled, "a blank title can't be sent")
         XCTAssertFalse(app.buttons["task_status"].exists, "status is only editable after creating")
-        app.buttons["task_submit"].tap()
-        XCTAssertTrue(app.staticTexts["Title is required"].waitForExistence(timeout: 5))
 
-        enter("  Prepare project proposal  ", into: app.textFields["task_title"])
+        enter("  Prepare project proposal  ", into: title, replacing: true)
         enter("Outline and budget", into: descriptionField)
-        app.buttons["task_submit"].tap()
+        XCTAssertTrue(submit.isEnabled)
+        submit.tap()
 
-        // The new task's details open in a sheet (title trimmed).
+        // The sheet closes and the list shows the new task (title trimmed).
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        let newRow = taskRow("Prepare project proposal")
+        XCTAssertTrue(newRow.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["task_detail_title"].exists, "the list stays after creating")
+
+        // The row opens its details in a sheet.
+        newRow.tap()
         let detailTitle = app.staticTexts["task_detail_title"]
         XCTAssertTrue(detailTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Prepare project proposal")
@@ -129,6 +141,8 @@ final class TaskFlowUITests: XCTestCase {
         signIn()
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
         createTask("Keep my title")
+        taskRow("Keep my title").tap()
+        XCTAssertTrue(app.buttons["task_more"].waitForExistence(timeout: 5))
         app.buttons["task_more"].tap()
         app.buttons["Edit task"].tap()
         let editBar = app.navigationBars["Edit task"]
@@ -154,7 +168,6 @@ final class TaskFlowUITests: XCTestCase {
         signIn()
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
         createTask("Remove me")
-        app.buttons["task_close"].tap()
 
         let row = taskRow("Remove me")
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -175,13 +188,15 @@ final class TaskFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No tasks yet"].waitForExistence(timeout: 5))
     }
 
+    /// Creates a task with the round + button's quick add; the list stays.
     fileprivate func createTask(_ title: String) {
-        app.buttons["New task"].tap()
-        let bar = app.navigationBars["Create a task"]
-        XCTAssertTrue(bar.waitForExistence(timeout: 5))
-        enter(title, into: app.textFields["task_title"])
+        app.buttons["task_new"].tap()
+        let field = app.textFields["task_title"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        enter(title, into: field)
         app.buttons["task_submit"].tap()
-        XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(taskRow(title).waitForExistence(timeout: 5))
     }
 }
 

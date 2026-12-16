@@ -26,7 +26,6 @@ final class AccessibilityAuditUITests: XCTestCase {
         let welcome: String
         let emptyList: String
         let createTask: String
-        let createTitle: String
         let editTask: String
         let deleteTitle: String
         let deleteTask: String
@@ -36,12 +35,12 @@ final class AccessibilityAuditUITests: XCTestCase {
 
         static let english = Texts(
             language: "en", locale: "en_US", welcome: "Welcome to Task Manager", emptyList: "No tasks yet",
-            createTask: "Create task", createTitle: "Create a task", editTask: "Edit task",
+            createTask: "Create task", editTask: "Edit task",
             deleteTitle: "Delete task?", deleteTask: "Delete task", inProgress: "In progress",
             discardTitle: "Discard changes?", discard: "Discard changes")
         static let japanese = Texts(
             language: "ja", locale: "ja_JP", welcome: "Task Manager へようこそ", emptyList: "タスクはまだありません",
-            createTask: "作成", createTitle: "タスクを作成", editTask: "タスクを編集",
+            createTask: "作成", editTask: "タスクを編集",
             deleteTitle: "タスクを削除しますか？", deleteTask: "削除", inProgress: "進行中",
             discardTitle: "変更を破棄しますか？", discard: "破棄")
     }
@@ -71,11 +70,15 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit("empty list")
 
         app.buttons[texts.createTask].tap()
-        XCTAssertTrue(app.navigationBars[texts.createTitle].waitForExistence(timeout: 5))
-        app.textFields["task_title"].tap()
+        XCTAssertTrue(app.textFields["task_title"].waitForExistence(timeout: 5))
+        try audit("quick add")
         app.textFields["task_title"].typeText("Audit me")
-        try audit("create form")
+        try audit("quick add with a title")
         app.buttons["task_submit"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Audit me")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        try audit("list with the new task button")
+        row.tap()
 
         XCTAssertTrue(app.staticTexts["task_detail_title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["task_more"].waitForExistence(timeout: 5))

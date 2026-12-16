@@ -16,16 +16,7 @@ struct GradientButtonStyle: ButtonStyle {
             .padding(.vertical, 14)
             .background {
                 Capsule()
-                    .fill(
-                        LinearGradient(
-                            stops: [
-                                .init(color: AppColor.gradientStart, location: 0),
-                                .init(color: AppColor.gradientEnd, location: 0.6),
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(Brand.buttonGradient)
                     .overlay(Capsule().fill(.black.opacity(configuration.isPressed ? 0.15 : 0)))
             }
             .opacity(isEnabled ? 1 : 0.35)
