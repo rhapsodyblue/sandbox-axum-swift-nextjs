@@ -70,7 +70,8 @@ struct TaskDetailSheet: View {
                 String(
                     localized: "Added on \(task.createdAt.formatted(date: .abbreviated, time: .shortened))")
             ) {
-                Button("Edit task", systemImage: "pencil") { isEditing = true }
+                // Lucide's pencil (an SVG template image), like Todoist's Edit Task.
+                Button("Edit task", image: .pencil) { isEditing = true }
             }
             Section {
                 Button("Delete task", systemImage: "trash", role: .destructive) { pendingDeletion = task }
