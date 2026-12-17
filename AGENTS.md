@@ -226,12 +226,28 @@ Toasty (`=0.11.0`, features `postgresql`, `migration`, `jiff`) is the ORM. It is
 - `Localization.swift`: translations of the English messages from TaskKit and the API (see Localization). `Resources/` holds `Localizable.xcstrings`, `PrivacyInfo.xcprivacy`, and `Assets.xcassets`.
 - Accessibility identifiers used by the UI tests: `sign_in_email`, `sign_in_password`, `sign_in_submit`, `sign_in_error`, `sign_in_notice`, `account_menu`, `task_new`, `task_title`, `task_description`, `task_status` (the edit sheet's status button; its value is the status label), `task_detail_status` (the detail sheet's badge), `task_cancel`, `task_<field>_error`, `form_error`, `task_sheet`, `task_close`, `task_more`, `task_detail_title`, `task_detail_description`. Buttons inside a `Menu` don't keep accessibility identifiers, so tests find the "…" menu's items by label ("Edit task", "Delete task"). List rows are buttons labeled "<title>, Status: <label>" (query them with `label BEGINSWITH`). The status badge reads "Status: <label>"; row delete buttons are labeled "Delete <title>".
 
+### Differences from the iOS design system
+
+The task screens follow Todoist instead of the shared iOS design system ("iOSアプリ") where the two disagree. The user chose this for this app only (2026-12-16, a Todoist-like trial); the design system and the other iOS sandboxes (sandbox-swift, sandbox-kmp-ktor-swift-remix) keep its rules. Whether to bring any of it back into the design system is still open.
+
+| The design system | This app | Why |
+| --- | --- | --- |
+| The detail is a pushed screen with its actions (delete left, edit right) in the bottom toolbar | A sheet from the bottom with × and a "…" menu (Added on, Edit task, Delete task) at the top | Like Todoist's task sheet; the list stays visible behind it |
+| Form submit buttons sit at the bottom (`safeAreaBar`); only Cancel and Back stay at the top | The edit sheet's × and ✓ are at the top; the quick add's ↑ sits under its fields, above the keyboard | Like Todoist's edit sheet and quick add |
+| Deleting is confirmed with the system alert | A `.confirmationDialog`, shown on iPhone as a popover from "…" (or the row), with the same texts | Like Todoist's delete confirmation |
+| New task is a bottom toolbar button that opens a form | A round + button at the bottom right that opens the quick add; the toolbar keeps only the account menu | Like Todoist's add button |
+| The status is a form field | Still a field of the edit sheet, shown as a glass capsule with a flag (like Todoist's Priority); the detail sheet shows a badge | The user moved it from the detail sheet to the edit sheet (2026-12-17) |
+| Icons are SF Symbols | Edit task uses Lucide's pencil (`Pencil` image) | Like Todoist's Edit Task icon |
+
+Colors, the gradient buttons, status badges, and texts still follow the design system.
+
 ### Accessibility
 
 - `TaskManagerUITests/AccessibilityAuditUITests.swift` runs Xcode's accessibility audit (`performAccessibilityAudit`: contrast, Dynamic Type, clipping, labels, hit areas) on the sign-in, empty list, quick add (empty and with a title), list, detail sheet, "…" menu, delete confirmation, edit sheet (with and without changes), its status menu, and discard confirmation screens. A new screen gets an audit there.
 - `isKnownSystemIssue` skips only findings on system UI: "Contrast nearly passed" (the system's secondary label color and default tint), contrast on the gradient buttons (`sign_in_submit`, `task_submit`: white on blue-700 → blue-500 is at least 4.46:1, but the audit measures text on a gradient poorly and reports the wide Log in button as failed), navigation bar titles and toolbar buttons, and clipped placeholders of single-line text fields. Every other finding fails the test: fix the view instead of extending the list.
 - Fixes the audit drove: no `.secondary` inside section headers (they are already secondary), no small colored text such as a red asterisk, the "* Required field" note in a non-empty section's footer (an empty section's footer fails Dynamic Type), prominent buttons for the empty-state action and Delete (tinted text on a light button fails contrast), and two-line task titles in the list.
-- VoiceOver: text fields carry their own labels ("Email address", "Task name" with the hint "Required"); the visible field labels on the sign-in screen are hidden from VoiceOver to avoid reading them twice. Errors that appear away from the focused control (sign-in errors, form errors) are announced with `AccessibilityNotification.Announcement`. The status badge reads "Status: <label>" and list rows are one combined element.
+- Dynamic Type: with accessibility sizes, list rows put the status badge under the title (which wraps to 4 lines) instead of beside it, or the title breaks mid-word. The round + and ↑ buttons keep their size, so their symbols stop growing at xxLarge (`.dynamicTypeSize(...DynamicTypeSize.xxLarge)`) and a long press shows their label in the Large Content Viewer. Single-line title fields cut long titles with "…" until edited (the system's behavior).
+- VoiceOver: the empty state's icon is hidden (decorative). Text fields carry their own labels ("Email address", "Task name" with the hint "Required"); the visible field labels on the sign-in screen are hidden from VoiceOver to avoid reading them twice. Errors that appear away from the focused control (sign-in errors, form errors) are announced with `AccessibilityNotification.Announcement`. The status badge reads "Status: <label>" and list rows are one combined element.
 
 ### Localization
 

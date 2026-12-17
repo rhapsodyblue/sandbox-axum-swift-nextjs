@@ -81,6 +81,8 @@ struct TaskQuickAddSheet: View {
                 } else {
                     Image(systemName: "arrow.up")
                         .font(.body.weight(.bold))
+                        // The circle keeps its size; so does the symbol, past xxLarge.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(.white)
                 }
             }
@@ -91,6 +93,8 @@ struct TaskQuickAddSheet: View {
         .buttonStyle(.plain)
         .contentShape(.circle)
         .disabled(!isEnabled)
+        // A long press shows the label large (the Large Content Viewer).
+        .accessibilityShowsLargeContentViewer { Label("Create task", systemImage: "arrow.up") }
         .accessibilityLabel("Create task")
         .accessibilityIdentifier("task_submit")
     }

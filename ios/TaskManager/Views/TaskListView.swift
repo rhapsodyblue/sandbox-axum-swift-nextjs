@@ -118,7 +118,12 @@ struct TaskListView: View {
                 ErrorStateView(error: error) { await store.loadTasks() }
             case .loaded:
                 ContentUnavailableView {
-                    Label("No tasks yet", systemImage: "checklist")
+                    // The icon is decorative: VoiceOver reads only the heading.
+                    Label {
+                        Text("No tasks yet")
+                    } icon: {
+                        Image(systemName: "checklist").accessibilityHidden(true)
+                    }
                 } description: {
                     Text("Create a task to get started.")
                 } actions: {
@@ -138,6 +143,8 @@ private struct NewTaskButton: View {
         Button(action: action) {
             Image(systemName: "plus")
                 .font(.title2.weight(.semibold))
+                // The circle keeps its size; so does the symbol, past xxLarge.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .foregroundStyle(.white)
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(Brand.buttonGradient))
@@ -145,6 +152,8 @@ private struct NewTaskButton: View {
         }
         .buttonStyle(.plain)
         .contentShape(.circle)
+        // A long press shows the label large (the Large Content Viewer).
+        .accessibilityShowsLargeContentViewer { Label("New task", systemImage: "plus") }
         .accessibilityLabel("New task")
         .accessibilityIdentifier("task_new")
     }
@@ -157,14 +166,21 @@ private struct SelectedTask: Identifiable {
 
 private struct TaskRow: View {
     let task: TaskItem
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        // With accessibility text sizes the badge goes under the texts, or it
+        // squeezes the title into a word per line.
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.title)
                     .font(.body.weight(.medium))
                     .foregroundStyle(AppColor.ink)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                 if let description = task.description {
                     Text(description)
                         .font(.caption)
@@ -172,7 +188,7 @@ private struct TaskRow: View {
                         .lineLimit(1)
                 }
             }
-            Spacer(minLength: 0)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             StatusBadge(status: task.status)
         }
         .accessibilityElement(children: .combine)

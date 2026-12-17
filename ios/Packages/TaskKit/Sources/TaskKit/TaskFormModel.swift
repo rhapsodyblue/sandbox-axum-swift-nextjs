@@ -1,8 +1,7 @@
 import Foundation
 import Observation
 
-/// State of the create / edit form. Texts follow sandbox-rails-hotwire. The
-/// form edits title and description, and when editing also the status (a new
+/// State of the quick add (create) and the edit sheet. The form edits title and description, and when editing also the status (a new
 /// task starts as To do).
 @MainActor
 @Observable
@@ -59,13 +58,6 @@ public final class TaskFormModel {
         let description = description.trimmingCharacters(in: .whitespacesAndNewlines)
         return (title, description.isEmpty ? nil : description)
     }
-
-    public var isEditing: Bool { mode != .create }
-    public var navigationTitle: String { isEditing ? "Edit task" : "Create a task" }
-    public var subtitle: String {
-        isEditing ? "Make changes to keep things up to date." : "Write it down, then make it happen."
-    }
-    public var submitLabel: String { isEditing ? "Save changes" : "Create task" }
 
     /// Validates, sends, and returns the saved task, or `nil` when the form
     /// shows errors. Title and description are trimmed; an empty description

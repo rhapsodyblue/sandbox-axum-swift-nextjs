@@ -45,13 +45,6 @@ enum Localized {
         "Could not reach the server. Check your connection and try again.": String(
             localized: "Could not reach the server. Check your connection and try again."),
         "The server sent an unexpected response.": String(localized: "The server sent an unexpected response."),
-        // TaskFormModel
-        "Create a task": String(localized: "Create a task"),
-        "Edit task": String(localized: "Edit task"),
-        "Write it down, then make it happen.": String(localized: "Write it down, then make it happen."),
-        "Make changes to keep things up to date.": String(localized: "Make changes to keep things up to date."),
-        "Create task": String(localized: "Create task"),
-        "Save changes": String(localized: "Save changes"),
     ]
 }
 

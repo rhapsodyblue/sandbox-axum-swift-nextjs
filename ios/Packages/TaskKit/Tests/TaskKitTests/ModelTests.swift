@@ -115,8 +115,6 @@ struct FailingTaskAPI: TaskAPI {
     @Test func createTrimsAndOmitsAnEmptyDescription() async throws {
         let store = TaskStore(api: InMemoryTaskAPI())
         let form = TaskFormModel(mode: .create, store: store)
-        #expect(form.navigationTitle == "Create a task")
-        #expect(form.submitLabel == "Create task")
 
         form.title = "  New task "
         form.description = "   "
@@ -146,8 +144,6 @@ struct FailingTaskAPI: TaskAPI {
         await store.loadTasks()
 
         let form = TaskFormModel(mode: .edit(original), store: store)
-        #expect(form.navigationTitle == "Edit task")
-        #expect(form.submitLabel == "Save changes")
         #expect(form.description == "Old details")
 
         form.title = "New"

@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "* Required field" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 必須項目"
-          }
-        }
-      }
-    },
     "Account" : {
       "localizations" : {
         "ja" : {
@@ -77,16 +67,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。"
-          }
-        }
-      }
-    },
-    "Create a task" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクを作成"
           }
         }
       }
@@ -351,16 +331,6 @@
         }
       }
     },
-    "Make changes to keep things up to date." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内容を更新して、最新の状態に保ちましょう。"
-          }
-        }
-      }
-    },
     "Malformed JSON in request body" : {
       "localizations" : {
         "ja" : {
@@ -501,26 +471,6 @@
         }
       }
     },
-    "Save changes" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存"
-          }
-        }
-      }
-    },
-    "Saving…" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存中…"
-          }
-        }
-      }
-    },
     "Sign in to create and manage your tasks." : {
       "localizations" : {
         "ja" : {
@@ -597,26 +547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスク名"
-          }
-        }
-      }
-    },
-    "Task name *" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスク名 *"
-          }
-        }
-      }
-    },
-    "Task name, required" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスク名、必須"
           }
         }
       }
@@ -727,16 +657,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task Manager へようこそ"
-          }
-        }
-      }
-    },
-    "Write it down, then make it happen." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "書き出して、実行に移しましょう。"
           }
         }
       }
