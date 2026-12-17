@@ -86,7 +86,7 @@ struct TaskListView: View {
         }
     }
 
-    /// "Signed in as EMAIL (admin)" and Log out, like the web apps' sidebar.
+    /// "Logged in as EMAIL (admin)" and Log out, like the web apps' sidebar.
     private var accountMenu: some View {
         Menu {
             if let user = session.user {
@@ -94,10 +94,11 @@ struct TaskListView: View {
                 let account = user.email ?? user.displayName
                 Section(
                     user.isAdmin
-                        ? String(localized: "Signed in as \(account) (admin)")
-                        : String(localized: "Signed in as \(account)")
+                        ? String(localized: "Logged in as \(account) (admin)")
+                        : String(localized: "Logged in as \(account)")
                 ) {
-                    Button("Log out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    // Not destructive: logging out deletes nothing, so it is never red.
+                    Button("Log out", systemImage: "rectangle.portrait.and.arrow.right") {
                         Task { await session.signOut() }
                     }
                 }

@@ -45,9 +45,14 @@ enum AppColor {
     static let inkSecondary = Color("InkSecondary")
     /// Error and delete text. The system red is for fills only (3.6:1 on white).
     static let danger = Color("Danger")
+    /// Status badge text and fills (the design system's neutral / attention /
+    /// positive, the same values as the web app's badges).
     static let statusNeutral = Color("StatusNeutral")
-    static let statusWarning = Color("StatusWarning")
-    static let statusSuccess = Color("StatusSuccess")
+    static let statusAttention = Color("StatusAttention")
+    static let statusPositive = Color("StatusPositive")
+    static let statusNeutralFill = Color("StatusNeutralFill")
+    static let statusAttentionFill = Color("StatusAttentionFill")
+    static let statusPositiveFill = Color("StatusPositiveFill")
     static let gradientStart = Color("GradientStart")
     static let gradientEnd = Color("GradientEnd")
 }

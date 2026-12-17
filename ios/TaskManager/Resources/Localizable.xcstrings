@@ -321,6 +321,26 @@
         }
       }
     },
+    "Logged in as %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ でログイン中"
+          }
+        }
+      }
+    },
+    "Logged in as %@ (admin)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ でログイン中（管理者）"
+          }
+        }
+      }
+    },
     "Logging in…" : {
       "localizations" : {
         "ja" : {
@@ -477,26 +497,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログインして、タスクを作成・管理しましょう。"
-          }
-        }
-      }
-    },
-    "Signed in as %@" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ でログイン中"
-          }
-        }
-      }
-    },
-    "Signed in as %@ (admin)" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ でログイン中（管理者）"
           }
         }
       }

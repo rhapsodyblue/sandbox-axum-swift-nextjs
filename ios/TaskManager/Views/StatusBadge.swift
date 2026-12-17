@@ -1,8 +1,8 @@
 import SwiftUI
 import TaskKit
 
-/// The status pill: a 14% system gray / orange / green fill with the design
-/// system's status text colors (the system colors as text fail 4.5:1).
+/// The status pill: the design system's status fill and text colors
+/// (neutral / attention / positive), opaque so they read on any surface.
 struct StatusBadge: View {
     let status: TaskStatus
 
@@ -12,27 +12,27 @@ struct StatusBadge: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(status.textColor)
-            .background(status.fillColor.opacity(0.14), in: Capsule())
+            .background(status.fillColor, in: Capsule())
             .accessibilityLabel("Status: \(status.localizedLabel)")
     }
 }
 
 extension TaskStatus {
-    /// The design system's status text color (also the detail sheet's flag).
+    /// The design system's status text color.
     var textColor: Color {
         switch self {
         case .todo: AppColor.statusNeutral
-        case .inProgress: AppColor.statusWarning
-        case .done: AppColor.statusSuccess
+        case .inProgress: AppColor.statusAttention
+        case .done: AppColor.statusPositive
         }
     }
 
-    /// The system color under the badge, at 14%.
+    /// The design system's status fill color.
     var fillColor: Color {
         switch self {
-        case .todo: .gray
-        case .inProgress: .orange
-        case .done: .green
+        case .todo: AppColor.statusNeutralFill
+        case .inProgress: AppColor.statusAttentionFill
+        case .done: AppColor.statusPositiveFill
         }
     }
 }

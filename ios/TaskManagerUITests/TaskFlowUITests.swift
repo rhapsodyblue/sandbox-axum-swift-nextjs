@@ -43,7 +43,7 @@ final class TaskFlowUITests: XCTestCase {
 
         // The account menu shows who is signed in and logs out.
         app.buttons["account_menu"].tap()
-        XCTAssertTrue(app.staticTexts["Signed in as alice@example.com"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Logged in as alice@example.com"].waitForExistence(timeout: 5))
         app.buttons["Log out"].tap()
         XCTAssertTrue(app.staticTexts["Welcome to Task Manager"].waitForExistence(timeout: 5))
     }
