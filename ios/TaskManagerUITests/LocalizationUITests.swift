@@ -128,17 +128,17 @@ final class LocalizationUITests: XCTestCase {
         app.buttons["タスクを編集"].tap()
         let status = app.buttons["task_status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
-        XCTAssertEqual(status.label, "ステータス")
+        XCTAssertEqual(status.label, "ステータス、未着手")
 
         // Not 完了 (Done): ✓ reads 完了 too.
         status.tap()
         app.buttons["進行中"].firstMatch.tap()
-        XCTAssertTrue(status.waitForValue("進行中"))
+        XCTAssertTrue(status.waitForLabel("ステータス、進行中"))
         app.buttons["task_submit"].tap()
         let formError = app.staticTexts["form_error"]
         XCTAssertTrue(formError.waitForExistence(timeout: 5))
         XCTAssertEqual(formError.label, "リクエストに失敗しました（HTTP 409）。")
-        XCTAssertEqual(status.value as? String, "進行中")
+        XCTAssertEqual(status.label, "ステータス、進行中")
 
         app.buttons["task_cancel"].tap()
         app.buttons["破棄"].firstMatch.tap()

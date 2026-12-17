@@ -42,21 +42,20 @@ struct TaskListView: View {
             }
         }
         .appListBackground()
-        // Room below the last row, so the round + button never covers it.
-        .contentMargins(.bottom, 88, for: .scrollContent)
         .accessibilityIdentifier("tasks")
         .overlay { overlay }
-        .overlay(alignment: .bottomTrailing) {
-            NewTaskButton { isCreating = true }
-                .padding(.trailing, 20)
-                .padding(.bottom, 12)
-        }
         .navigationTitle("Tasks")
-        // The account menu sits in the bottom toolbar; New task is the round
-        // button above it, at the bottom right (like Todoist's).
+        // Actions sit in the bottom toolbar, within reach of the thumb: the
+        // account menu at the left, New task as a tinted Liquid Glass button at
+        // the right.
         .toolbar {
             ToolbarItem(placement: .bottomBar) { accountMenu }
             ToolbarSpacer(.flexible, placement: .bottomBar)
+            ToolbarItem(placement: .bottomBar) {
+                Button("New task", systemImage: "plus") { isCreating = true }
+                    .buttonStyle(.glassProminent)
+                    .accessibilityIdentifier("task_new")
+            }
         }
         .task {
             if store.listState == .idle { await store.loadTasks() }
@@ -132,30 +131,6 @@ struct TaskListView: View {
                 }
             }
         }
-    }
-}
-
-/// The round + button at the bottom right, filled like the primary buttons.
-private struct NewTaskButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "plus")
-                .font(.title2.weight(.semibold))
-                // The circle keeps its size; so does the symbol, past xxLarge.
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(Circle().fill(Brand.buttonGradient))
-                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-        }
-        .buttonStyle(.plain)
-        .contentShape(.circle)
-        // A long press shows the label large (the Large Content Viewer).
-        .accessibilityShowsLargeContentViewer { Label("New task", systemImage: "plus") }
-        .accessibilityLabel("New task")
-        .accessibilityIdentifier("task_new")
     }
 }
 

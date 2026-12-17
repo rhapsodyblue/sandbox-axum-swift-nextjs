@@ -16,7 +16,7 @@ enum Brand {
     )
 
     /// The primary buttons' fill: blue-700 to blue-500, reached at 60%, then
-    /// flat (`GradientButtonStyle`, the round + and ↑ buttons). White text on
+    /// flat (`GradientButtonStyle` and the quick add's round ↑). White text on
     /// it passes 4.5:1 in both modes.
     static let buttonGradient = LinearGradient(
         stops: [

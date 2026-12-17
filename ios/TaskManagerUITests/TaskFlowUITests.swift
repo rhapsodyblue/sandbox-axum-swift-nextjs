@@ -100,10 +100,10 @@ final class TaskFlowUITests: XCTestCase {
         let save = app.buttons["task_submit"]
         XCTAssertFalse(save.isEnabled)
         let status = app.buttons["task_status"]
-        XCTAssertEqual(status.value as? String, "To do")
+        XCTAssertEqual(status.label, "Status, To do")
         status.tap()
         app.buttons["In progress"].firstMatch.tap()
-        XCTAssertTrue(status.waitForValue("In progress"))
+        XCTAssertTrue(status.waitForLabel("Status, In progress"))
         XCTAssertTrue(save.isEnabled)
 
         // Edit the title and clear the description too, then save all at once.
@@ -202,10 +202,14 @@ final class TaskFlowUITests: XCTestCase {
 }
 
 extension XCUIElement {
-    /// Waits until the element's accessibility value is `value`.
-    func waitForValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
-        let expectation = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", value), object: self)
+    /// Waits until the element's accessibility label is `label`. A form's menu
+    /// picker row reads "<title>, <choice>" as its label, with no value.
+    func waitForLabel(_ label: String, timeout: TimeInterval = 5) -> Bool {
+        wait(for: NSPredicate(format: "label == %@", label), timeout: timeout)
+    }
+
+    private func wait(for predicate: NSPredicate, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: self)
         return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 }

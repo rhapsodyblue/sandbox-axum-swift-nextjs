@@ -30,6 +30,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let deleteTitle: String
         let deleteTask: String
         let inProgress: String
+        /// The status picker row's label after choosing In progress.
+        let statusInProgress: String
         let discardTitle: String
         let discard: String
 
@@ -37,11 +39,12 @@ final class AccessibilityAuditUITests: XCTestCase {
             language: "en", locale: "en_US", welcome: "Welcome to Task Manager", emptyList: "No tasks yet",
             createTask: "Create task", editTask: "Edit task",
             deleteTitle: "Delete task?", deleteTask: "Delete task", inProgress: "In progress",
+            statusInProgress: "Status, In progress",
             discardTitle: "Discard changes?", discard: "Discard changes")
         static let japanese = Texts(
             language: "ja", locale: "ja_JP", welcome: "Task Manager へようこそ", emptyList: "タスクはまだありません",
             createTask: "作成", editTask: "タスクを編集",
-            deleteTitle: "タスクを削除しますか？", deleteTask: "削除", inProgress: "進行中",
+            deleteTitle: "タスクを削除しますか？", deleteTask: "削除", inProgress: "進行中", statusInProgress: "ステータス、進行中",
             discardTitle: "変更を破棄しますか？", discard: "破棄")
     }
 
@@ -103,7 +106,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.buttons[texts.inProgress].waitForExistence(timeout: 5))
         try audit("status menu")
         app.buttons[texts.inProgress].firstMatch.tap()
-        XCTAssertTrue(app.buttons["task_status"].waitForValue(texts.inProgress))
+        XCTAssertTrue(app.buttons["task_status"].waitForLabel(texts.statusInProgress))
         app.textFields["task_title"].tap()
         app.textFields["task_title"].typeText(" again")
         try audit("edit sheet with changes")
