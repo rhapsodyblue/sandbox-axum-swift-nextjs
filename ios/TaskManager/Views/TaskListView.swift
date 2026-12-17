@@ -52,9 +52,27 @@ struct TaskListView: View {
             ToolbarItem(placement: .bottomBar) { accountMenu }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {
-                Button("New task", systemImage: "plus") { isCreating = true }
-                    .buttonStyle(.glassProminent)
-                    .accessibilityIdentifier("task_new")
+                Button {
+                    isCreating = true
+                } label: {
+                    Label {
+                        Text("New task")
+                    } icon: {
+                        // The toolbar redraws template symbols white, which is
+                        // 2.6:1 on dark mode's sky-blue; an always-original
+                        // image keeps OnAccent (dark gray there, white in light
+                        // mode). foregroundStyle and palette symbols are ignored.
+                        Image(
+                            uiImage: UIImage(
+                                systemName: "plus",
+                                withConfiguration: UIImage.SymbolConfiguration(textStyle: .body)
+                                    .applying(UIImage.SymbolConfiguration(weight: .semibold))
+                            )!.withTintColor(
+                                UIColor(named: "OnAccent")!, renderingMode: .alwaysOriginal))
+                    }
+                }
+                .buttonStyle(.glassProminent)
+                .accessibilityIdentifier("task_new")
             }
         }
         .task {
