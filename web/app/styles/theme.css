@@ -2,7 +2,7 @@
    and `.dark` values, the brand blues, the status colors, and the depth shadows. Copied from
    sandbox-rails-api-vuejs (web/src/styles/theme.css, 2026-12-16), which brightens the dark text and
    strengthens the status badges like the design system's web values. Updated 2026-12-17 with the
-   design system's review: a darker Delete hover, a darker required mark, 3:1 control borders. The dark values apply under
+   design system's review: a darker required mark, 3:1 control borders. The dark values apply under
    `<html class="dark">`, which the root layout sets from the `theme` cookie (Dark), or the inline script
    before the first paint (System and `prefers-color-scheme: dark`). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -93,8 +93,9 @@
   /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
      mode needs its own red: the design system's light pink --destructive cannot carry white text. */
   --destructive-solid: #c94a42;
-  /* Darker on hover and press, like the primary button: the white text reads 6.2:1. */
-  --destructive-solid-hover: #a83c35;
+  /* Clearly lighter on hover, like Todoist's: 3:1 or more with the white text (a passing state of
+     a bold label that reads 4.5:1 or more at rest). */
+  --destructive-solid-hover: #e0574d;
   --destructive-solid-foreground: #ffffff;
   --border: #e2e8ee;
   /* Control borders (inputs, selects): 3:1 or more on the background and cards. */
@@ -145,7 +146,7 @@
   --accent-foreground: #e2f3fb;
   --destructive: #f28b85;
   --destructive-solid: #c4473f;
-  --destructive-solid-hover: #a63a33;
+  --destructive-solid-hover: #e5675c;
   --border: #3b3b3b;
   --input: #707070;
   --ring: #26a9ea;

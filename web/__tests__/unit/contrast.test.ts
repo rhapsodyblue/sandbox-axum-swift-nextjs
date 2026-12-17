@@ -111,11 +111,11 @@ describe.each(Object.entries(themes))("%s theme", (_, theme) => {
     );
   });
 
-  it("the Delete button’s white text on hover is at least 4.5:1 (darker, like the primary button)", () => {
+  it("the Delete button’s white text on hover is at least 3:1 (lighter, like Todoist)", () => {
     const text = color("destructive-solid-foreground");
     expect(
       contrast(text, color("destructive-solid-hover")),
-    ).toBeGreaterThanOrEqual(4.5);
+    ).toBeGreaterThanOrEqual(3);
   });
 
   // The forms (sign-in, task form) sit on cards. (Light mode's tinted page background is about
