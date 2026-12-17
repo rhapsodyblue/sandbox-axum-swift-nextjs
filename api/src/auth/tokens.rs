@@ -2,7 +2,8 @@
 //!
 //! - Access token: a short-lived HS256 JWT (`sub` = user ID). The role is not
 //!   in the token; `CurrentUser` reads it from the database on every request,
-//!   so role changes and deleted users take effect immediately.
+//!   so role changes and deleted users take effect immediately. A random `jti`
+//!   makes every token unique, even two issued to one user in the same second.
 //! - Refresh token: 32 random bytes (base64url), stored only as a SHA-256
 //!   hash, single use, rotated on every refresh.
 
@@ -59,6 +60,7 @@ impl TokenKeys {
             exp: (now + ACCESS_TOKEN_TTL).as_second(),
             iss: ISSUER.to_owned(),
             aud: AUDIENCE.to_owned(),
+            jti: random_base64url::<16>(),
         };
         Ok(jsonwebtoken::encode(
             &Header::new(Algorithm::HS256),
@@ -81,6 +83,8 @@ pub struct Claims {
     pub exp: i64,
     pub iss: String,
     pub aud: String,
+    /// Random, only to keep tokens unique; nothing checks it (there is no revocation list).
+    pub jti: String,
 }
 
 /// The body of every successful sign-in and refresh (`TokenResponse` in openapi.yaml).
@@ -150,7 +154,12 @@ pub async fn issue_tokens(
 }
 
 pub fn generate_refresh_token() -> String {
-    let mut bytes = [0u8; 32];
+    random_base64url::<32>()
+}
+
+/// `N` random bytes, base64url without padding.
+fn random_base64url<const N: usize>() -> String {
+    let mut bytes = [0u8; N];
     rand::fill(&mut bytes);
     URL_SAFE_NO_PAD.encode(bytes)
 }
@@ -185,6 +194,19 @@ mod tests {
         let other = TokenKeys::from_secret(b"another-secret-another-secret-12345").unwrap();
         assert_eq!(other.verify_access_token(&token), None);
         assert_eq!(keys.verify_access_token("not.a.jwt"), None);
+    }
+
+    #[test]
+    fn access_tokens_are_unique_within_a_second() {
+        let keys = TokenKeys::from_secret(SECRET).unwrap();
+        let user_id = Uuid::now_v7();
+        let now = Timestamp::now();
+
+        let first = keys.sign_access_token(user_id, now).unwrap();
+        let second = keys.sign_access_token(user_id, now).unwrap();
+        assert_ne!(first, second);
+        assert_eq!(keys.verify_access_token(&first), Some(user_id));
+        assert_eq!(keys.verify_access_token(&second), Some(user_id));
     }
 
     #[test]

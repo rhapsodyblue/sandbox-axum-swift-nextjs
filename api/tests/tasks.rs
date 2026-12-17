@@ -279,4 +279,5 @@ async fn database_errors_return_a_generic_500() {
     let response = app.get("/api/tasks").await;
     assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(response.body, json!({ "error": "Internal Server Error" }));
+    common::assert_security_headers(&response.headers);
 }

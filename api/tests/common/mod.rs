@@ -32,6 +32,25 @@ use tower::ServiceExt;
 pub const TEST_SECRET: &[u8] = b"test-only-jwt-secret-0123456789abcdef";
 pub const PASSWORD: &str = "password";
 
+/// The headers `app::router` puts on every response.
+pub fn assert_security_headers(headers: &HeaderMap) {
+    for (name, value) in [
+        ("x-content-type-options", "nosniff"),
+        ("x-frame-options", "DENY"),
+        ("referrer-policy", "no-referrer"),
+        (
+            "content-security-policy",
+            "default-src 'none'; frame-ancestors 'none'",
+        ),
+    ] {
+        assert_eq!(
+            headers.get(name).and_then(|v| v.to_str().ok()),
+            Some(value),
+            "{name} in {headers:?}"
+        );
+    }
+}
+
 #[derive(Clone)]
 pub struct TestApp {
     pub router: Router,
@@ -151,7 +170,11 @@ impl TestApp {
             None => builder.body(Body::empty()),
         }
         .unwrap();
+        self.send(request).await
+    }
 
+    /// Sends any request (for custom headers), without adding a token.
+    pub async fn send(&self, request: Request<Body>) -> TestResponse {
         let response = self.router.clone().oneshot(request).await.unwrap();
         let status = response.status();
         let headers = response.headers().clone();
