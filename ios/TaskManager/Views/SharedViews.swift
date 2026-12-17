@@ -11,6 +11,7 @@ struct ErrorStateView: View {
             Label("Something went wrong", systemImage: "exclamationmark.triangle")
         } description: {
             Text(error.localizedMessage)
+                .foregroundStyle(AppColor.inkSecondary)
         } actions: {
             if error.isRetryable {
                 Button("Retry") { Task { await retry() } }

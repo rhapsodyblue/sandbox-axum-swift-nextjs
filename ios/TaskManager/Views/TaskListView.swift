@@ -143,7 +143,9 @@ struct TaskListView: View {
                         Image(systemName: "checklist").accessibilityHidden(true)
                     }
                 } description: {
+                    // The system's secondary gray is 3.7:1 on Ground in light mode.
                     Text("Create a task to get started.")
+                        .foregroundStyle(AppColor.inkSecondary)
                 } actions: {
                     Button("Create task") { isCreating = true }
                         .buttonStyle(.gradient)
