@@ -11,6 +11,7 @@ app (Next.js) backed by a Rust API (axum, Toasty, PostgreSQL) in one repository.
 | `ios/` | iOS app (SwiftUI, XcodeGen, local `TaskKit` package) |
 | `web/` | Web app (Next.js App Router, a server-side client of the API) |
 | `openapi/openapi.yaml` | API contract, served by Swagger UI |
+| `scripts/` | Icon rendering (`render-icons.sh`) |
 
 ## Requirements
 
@@ -159,6 +160,16 @@ cd ios/Packages/TaskKit && swift test
 ```
 
 The UI tests launch the app with `-ui-testing-in-memory-api`, so they need no API server (the in-memory sign-in knows the development users).
+
+### App icons
+
+The iOS app icon and the web app's PNG icons are rendered from SVG
+(`ios/AppIcon.svg`, `web/app/icon.svg`) with AppKit, so no image tool is
+needed. After changing either SVG, render them again (on a Mac with Xcode):
+
+```sh
+scripts/render-icons.sh
+```
 
 ### Localization
 

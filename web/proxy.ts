@@ -57,8 +57,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except static assets.
+  // Everything except static assets, including the icons in `app/` (icon.svg, icon1.png,
+  // apple-icon.png), which the login page links to before anyone is logged in.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|icon1.png|apple-icon.png|robots.txt).*)",
   ],
 };

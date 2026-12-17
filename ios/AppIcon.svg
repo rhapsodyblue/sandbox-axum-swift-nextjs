@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The iOS app icon (the design system's AppMark): a square without corner radius (the OS masks
+       it) filled with the brand gradient, and Lucide's "mountain" in white with a 3-unit stroke at
+       half the side. `scripts/render-icons.sh` renders it into AppIcon.appiconset
+       and the web app's apple-icon.png.
+       Mountain icon: Copyright (c) Lucide Contributors, ISC license (https://lucide.dev). -->
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#045486"/>
+      <stop offset="1" stop-color="#26a9ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#brand)"/>
+  <g transform="translate(256 256) scale(21.3333)" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+  </g>
+</svg>
