@@ -54,6 +54,11 @@ jobs:
       - name: Install dependencies
         run: docker compose run --rm --no-deps -T web pnpm install --frozen-lockfile
 
+      # Production dependencies only, failing on high and critical advisories (dev tools such
+      # as ESLint never reach the browser or the server).
+      - name: Audit dependencies
+        run: docker compose run --rm --no-deps -T web pnpm audit --prod --audit-level high
+
       - name: Check the generated API types
         run: |
           docker compose run --rm --no-deps -T web pnpm run api:types

@@ -10,6 +10,8 @@
 
 #![allow(dead_code)]
 
+pub mod contract;
+
 use std::sync::Arc;
 
 use api::{
@@ -174,7 +176,10 @@ impl TestApp {
     }
 
     /// Sends any request (for custom headers), without adding a token.
+    /// Every response is checked against openapi.yaml (`contract::check`).
     pub async fn send(&self, request: Request<Body>) -> TestResponse {
+        let method = request.method().clone();
+        let path = request.uri().path().to_owned();
         let response = self.router.clone().oneshot(request).await.unwrap();
         let status = response.status();
         let headers = response.headers().clone();
@@ -184,6 +189,7 @@ impl TestApp {
         } else {
             serde_json::from_slice(&bytes).expect("JSON response body")
         };
+        contract::check(&method, &path, status, &body);
         TestResponse {
             status,
             headers,

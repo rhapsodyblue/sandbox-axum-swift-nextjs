@@ -189,7 +189,7 @@ cd ios && xcodebuild -exportLocalizations -project TaskManager.xcodeproj -scheme
 
 CI (`.github/workflows/ci.yml`) runs only when started from the Actions tab
 ("Run workflow"); its automatic triggers are commented out. It checks Rust formatting, Clippy, and tests; OpenAPI validation; the web app's
-generated API types, type check, ESLint, Prettier, tests, and production build;
+dependency audit (production dependencies, high and critical advisories), generated API types, type check, ESLint, Prettier, tests, and production build;
 Swift formatting, the TaskKit tests, and the app's unit, UI, and accessibility
 tests on a simulator.
 

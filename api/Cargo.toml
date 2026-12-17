@@ -29,6 +29,10 @@ uuid = { version = "1.29.3", features = ["serde"] }
 
 [dev-dependencies]
 http-body-util = "0.1"
+# Responses are checked against openapi/openapi.yaml (tests/common/contract.rs). No remote
+# references, so jsonschema's HTTP and file resolvers stay off.
+jsonschema = { version = "0.66.1", default-features = false }
+serde_yaml_ng = "0.10.0"
 tower = { version = "0.5", features = ["util"] }
 uuid = { version = "1.29.3", features = ["v4"] }
 
