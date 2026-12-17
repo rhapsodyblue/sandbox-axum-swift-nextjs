@@ -50,7 +50,7 @@ const LINK =
 export const BACK_LINK = `${LINK} mb-6 text-xs`;
 
 /**
- * The sidebar's account button (like Todoist's): the avatar, the name, and a chevron, filled while its
+ * The sidebar's account button: the avatar, the name, and a chevron, filled while its
  * menu is open. Below 768px it is the avatar alone, in the top bar.
  */
 export const ACCOUNT_BUTTON =

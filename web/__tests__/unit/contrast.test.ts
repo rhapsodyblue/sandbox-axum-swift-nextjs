@@ -111,7 +111,7 @@ describe.each(Object.entries(themes))("%s theme", (_, theme) => {
     );
   });
 
-  it("the Delete button’s white text on hover is at least 3:1 (lighter, like Todoist)", () => {
+  it("the Delete button’s white text on hover is at least 3:1 (lighter)", () => {
     const text = color("destructive-solid-foreground");
     expect(
       contrast(text, color("destructive-solid-hover")),

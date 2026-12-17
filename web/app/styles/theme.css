@@ -90,10 +90,10 @@
   --accent: #e2f3fb;
   --accent-foreground: #07659f;
   --destructive: #b4423e;
-  /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
+  /* This app's addition: the confirm dialog's solid red button (white text). Dark
      mode needs its own red: the design system's light pink --destructive cannot carry white text. */
   --destructive-solid: #c94a42;
-  /* Clearly lighter on hover, like Todoist's: 3:1 or more with the white text (a passing state of
+  /* Clearly lighter on hover: 3:1 or more with the white text (a passing state of
      a bold label that reads 4.5:1 or more at rest). */
   --destructive-solid-hover: #e0574d;
   --destructive-solid-foreground: #ffffff;
@@ -125,7 +125,7 @@
 }
 
 /* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits, with bright
-   text for legibility, like Todoist (#f5f5f5, muted #b8b8b8: the shared, iOS and Android design
+   text for legibility (#f5f5f5, muted #b8b8b8: the shared, iOS and Android design
    systems use the same values). The status badges (both themes) have stronger fills and text than the design
    system's pale ones, so they read at a glance: see the light values above and these. */
 :root.dark {

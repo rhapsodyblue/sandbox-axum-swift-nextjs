@@ -1,5 +1,5 @@
 /**
- * The sidebar from 768px up (the design system's AppShell): closed or open (Todoist's toggle) and its
+ * The sidebar from 768px up (the design system's AppShell): closed or open and its
  * width, dragged on its edge like Claude Code's sidebar. Ported from sandbox-rails-api-vuejs
  * (`web/src/lib/sidebar.ts`), which keeps them in localStorage; here they are cookies, like the theme,
  * so the server renders `<html class="sidebar-collapsed" style="--sidebar-width: …">` and nothing jumps

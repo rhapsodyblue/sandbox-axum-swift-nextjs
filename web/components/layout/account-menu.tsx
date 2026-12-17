@@ -19,7 +19,7 @@ type Props = {
 };
 
 /**
- * The design system's account menu, like Todoist's (ported from sandbox-rails-api-vuejs): a button with
+ * The design system's account menu (ported from sandbox-rails-api-vuejs): a button with
  * the avatar and the name at the bottom of the sidebar (the avatar alone at the right of the top bar
  * below 768px) opens a panel with "Logged in as EMAIL (admin)", the theme choice, and Log out (ghost,
  * never red).
