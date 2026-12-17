@@ -111,11 +111,17 @@ describe.each(Object.entries(themes))("%s theme", (_, theme) => {
     );
   });
 
-  it("the Delete button’s white text on hover is at least 3:1 (lighter, like Todoist)", () => {
+  it("the Delete button’s white text on hover is at least 4.5:1 (darker, like the primary button)", () => {
     const text = color("destructive-solid-foreground");
     expect(
       contrast(text, color("destructive-solid-hover")),
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The forms (sign-in, task form) sit on cards. (Light mode's tinted page background is about
+  // 2.9:1, as is dark mode's popover, which holds no inputs.)
+  it("the control border (input) is at least 3:1 on card", () => {
+    expect(contrast(color("input"), color("card"))).toBeGreaterThanOrEqual(3);
   });
 
   it("the primary button’s white text meets the design system’s figures", () => {

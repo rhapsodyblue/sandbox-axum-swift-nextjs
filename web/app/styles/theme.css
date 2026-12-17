@@ -1,7 +1,8 @@
 /* Theme tokens from the personal web app design system ("Webアプリ", framework neutral): its `:root`
    and `.dark` values, the brand blues, the status colors, and the depth shadows. Copied from
    sandbox-rails-api-vuejs (web/src/styles/theme.css, 2026-12-16), which brightens the dark text and
-   strengthens the status badges like the design system's web values. The dark values apply under
+   strengthens the status badges like the design system's web values. Updated 2026-12-17 with the
+   design system's review: a darker Delete hover, a darker required mark, 3:1 control borders. The dark values apply under
    `<html class="dark">`, which the root layout sets from the `theme` cookie (Dark), or the inline script
    before the first paint (System and `prefers-color-scheme: dark`). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -92,12 +93,12 @@
   /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
      mode needs its own red: the design system's light pink --destructive cannot carry white text. */
   --destructive-solid: #c94a42;
-  /* Clearly lighter on hover, like Todoist's: 3:1 or more with the white text (a passing state of
-     a bold label that reads 4.5:1 or more at rest). */
-  --destructive-solid-hover: #e0574d;
+  /* Darker on hover and press, like the primary button: the white text reads 6.2:1. */
+  --destructive-solid-hover: #a83c35;
   --destructive-solid-foreground: #ffffff;
   --border: #e2e8ee;
-  --input: #cbd5df;
+  /* Control borders (inputs, selects): 3:1 or more on the background and cards. */
+  --input: #8796a4;
   --ring: #157eb8;
   --brand: #003153;
   --brand-foreground: #ffffff;
@@ -118,13 +119,13 @@
   --attention-fg: oklch(47% 0.157 37.304);
   --positive-bg: oklch(90.5% 0.093 164.15);
   --positive-fg: oklch(43.2% 0.095 166.913);
-  --required: oklch(58.6% 0.253 17.585);
+  --required: oklch(55% 0.235 17.585);
   --radius: 0.625rem;
 }
 
-/* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits. This app
-   brightens its text for legibility, like Todoist: the text colors #e6e6e6 → #f5f5f5, muted text
-   #a3a3a3 → #b8b8b8. The status badges (both themes) have stronger fills and text than the design
+/* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits, with bright
+   text for legibility, like Todoist (#f5f5f5, muted #b8b8b8: the shared, iOS and Android design
+   systems use the same values). The status badges (both themes) have stronger fills and text than the design
    system's pale ones, so they read at a glance: see the light values above and these. */
 :root.dark {
   color-scheme: dark;
@@ -144,9 +145,9 @@
   --accent-foreground: #e2f3fb;
   --destructive: #f28b85;
   --destructive-solid: #c4473f;
-  --destructive-solid-hover: #e5675c;
+  --destructive-solid-hover: #a63a33;
   --border: #3b3b3b;
-  --input: #525252;
+  --input: #707070;
   --ring: #26a9ea;
   --brand: #f5f5f5;
   --brand-foreground: #ffffff;
