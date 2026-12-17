@@ -247,3 +247,40 @@ After editing `api/Dockerfile.dev`, rebuild the image:
 ```sh
 docker compose build api
 ```
+
+## Production builds
+
+There is no production Dockerfile or deployment. To try production mode locally:
+
+- API: build the release binary in the `api` container (it lands in the
+  `api_target` volume as `target/release/api`, a Linux binary for the
+  container's Debian glibc):
+
+  ```sh
+  docker compose run --rm --no-deps api cargo build --release --locked --bin api
+  ```
+
+  It needs `DATABASE_URL` and `JWT_SECRET` (at least 32 bytes, random, for
+  example `openssl rand -base64 48`; it refuses to start with a shorter one), and
+  reads `PORT` (default 3000) and `LOG_LEVEL` (default `info`). It applies pending
+  migrations on startup and shuts down gracefully on SIGTERM. To run it next to
+  the development API, on host port 3104 against the development database:
+
+  ```sh
+  docker compose run --rm --no-deps -p 3104:3000 -e LOG_LEVEL=info -e JWT_SECRET="$(openssl rand -base64 48)" --entrypoint ./target/release/api api
+  ```
+
+- Web: `pnpm build && pnpm start` with `NODE_ENV=production`. It needs
+  `API_BASE_URL` (the API root including `/api`) and `APP_URL` (the public URL;
+  with `https://` the token cookies get `Secure` and the `__Host-` prefix), and
+  reads `PORT` and `LOG_LEVEL`. Run only one web process: refreshes of the
+  single-use refresh tokens are coordinated in memory (AGENTS.md, "Tokens and
+  sessions"). To run it next to the development server on host port 3105, with
+  its own `.next` (an anonymous volume, so the dev server's build stays as it is):
+
+  ```sh
+  docker compose run --rm --no-deps -p 3105:3000 -v /app/web/.next -e NODE_ENV=production -e APP_URL=http://localhost:3105 web sh -c 'pnpm build && pnpm start'
+  ```
+
+  Cookies on `localhost` are shared across ports, so a session from the
+  development server works there too.

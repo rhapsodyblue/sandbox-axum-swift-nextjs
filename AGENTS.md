@@ -274,6 +274,11 @@ Colors, the gradient buttons, status badges, texts, the status as a form field (
 - Tapping the center of an empty area in the multi-line field does not focus it. The tests tap near the end of the first line, which also puts the cursor after the existing text before deleting it.
 - The status badge's accessibility label overrides its text, so query `staticTexts["Status: To do"]`, not `"To do"`.
 
+## Production mode
+
+- README ("Production builds") has the commands, checked on 2026-12-17: the release API (`cargo build --release` in the `api` container, a glibc binary for Debian bookworm) started against the development database, migrated, served health and sign-in, refused a `JWT_SECRET` shorter than 32 bytes, and stopped on SIGTERM; the web app's `pnpm build && pnpm start` (an anonymous volume over `.next`, so the dev server's build is untouched) rendered the task list through the API.
+- Not done: a production Dockerfile, deployment, TLS, and a shared store for the web app's refresh coordination (one web process only).
+
 ## Not implemented yet
 
 - Everything after Phase 5 in the roadmap above (Phase 6: Sign in with Apple, passkeys).
