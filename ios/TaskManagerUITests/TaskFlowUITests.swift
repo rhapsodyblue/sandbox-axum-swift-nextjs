@@ -83,13 +83,10 @@ final class TaskFlowUITests: XCTestCase {
         XCTAssertTrue(detailTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Prepare project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "Outline and budget")
-        let status = app.buttons["task_status"]
-        XCTAssertEqual(status.value as? String, "To do")
-
-        // The status button saves another status at once.
-        status.tap()
-        app.buttons["In progress"].firstMatch.tap()
-        XCTAssertTrue(status.waitForValue("In progress"))
+        // The status shows as a badge; it changes on the edit sheet.
+        let detailStatus = app.staticTexts["task_detail_status"]
+        XCTAssertEqual(detailStatus.label, "Status: To do")
+        XCTAssertFalse(app.buttons["task_status"].exists)
 
         // The "…" menu shows when the task was added, then Edit task.
         app.buttons["task_more"].tap()
@@ -99,21 +96,25 @@ final class TaskFlowUITests: XCTestCase {
         app.buttons["Edit task"].tap()
         let editBar = app.navigationBars["Edit task"]
         XCTAssertTrue(editBar.waitForExistence(timeout: 5))
-        // ✓ is off until something changes; the form has no status.
+        // ✓ is off until something changes; a new status alone is a change.
         let save = app.buttons["task_submit"]
         XCTAssertFalse(save.isEnabled)
-        XCTAssertFalse(app.buttons["task_status"].exists)
+        let status = app.buttons["task_status"]
+        XCTAssertEqual(status.value as? String, "To do")
+        status.tap()
+        app.buttons["In progress"].firstMatch.tap()
+        XCTAssertTrue(status.waitForValue("In progress"))
+        XCTAssertTrue(save.isEnabled)
 
-        // Edit the title and clear the description.
+        // Edit the title and clear the description too, then save all at once.
         enter("Send project proposal", into: app.textFields["task_title"], replacing: true)
         enter("", into: descriptionField, replacing: true)
-        XCTAssertTrue(save.isEnabled)
         save.tap()
 
         XCTAssertTrue(editBar.waitForNonExistence(timeout: 5))
         XCTAssertEqual(detailTitle.label, "Send project proposal")
         XCTAssertEqual(app.staticTexts["task_detail_description"].label, "No description has been added.")
-        XCTAssertEqual(status.value as? String, "In progress")
+        XCTAssertEqual(detailStatus.label, "Status: In progress")
 
         // × closes the sheet; the list shows the edit and the status.
         app.buttons["task_close"].tap()

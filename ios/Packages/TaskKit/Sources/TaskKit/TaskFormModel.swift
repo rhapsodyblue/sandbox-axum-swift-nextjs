@@ -2,8 +2,8 @@ import Foundation
 import Observation
 
 /// State of the create / edit form. Texts follow sandbox-rails-hotwire. The
-/// form edits title and description; the status is changed on the detail
-/// sheet (`TaskDetailModel.setStatus`).
+/// form edits title and description, and when editing also the status (a new
+/// task starts as To do).
 @MainActor
 @Observable
 public final class TaskFormModel {
@@ -15,6 +15,8 @@ public final class TaskFormModel {
     public let mode: Mode
     public var title: String
     public var description: String
+    /// Sent only when editing, and only when it changed.
+    public var status: TaskStatus
 
     /// The first message per field (`title`, `description`, `status`).
     public private(set) var fieldErrors: [String: String] = [:]
@@ -31,9 +33,11 @@ public final class TaskFormModel {
         case .create:
             title = ""
             description = ""
+            status = .todo
         case .edit(let task):
             title = task.title
             description = task.description ?? ""
+            status = task.status
         }
     }
 
@@ -46,7 +50,7 @@ public final class TaskFormModel {
         case .create:
             return !title.isEmpty || description != nil
         case .edit(let task):
-            return title != task.title || description != task.description
+            return title != task.title || description != task.description || status != task.status
         }
     }
 
@@ -89,7 +93,9 @@ public final class TaskFormModel {
             case .edit(let task):
                 return try await store.updateTask(
                     id: task.id,
-                    UpdateTaskRequest(title: .set(trimmedTitle), description: .set(descriptionValue)))
+                    UpdateTaskRequest(
+                        title: .set(trimmedTitle), description: .set(descriptionValue),
+                        status: status == task.status ? .unchanged : .set(status)))
             }
         } catch .validation(let issues) {
             show(issues)

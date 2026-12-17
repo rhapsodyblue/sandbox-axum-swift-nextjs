@@ -3,8 +3,9 @@ import TaskKit
 
 /// The edit sheet, like Todoist's: × (cancel) at the top left, "Edit task" in
 /// the middle, and ✓ (save) at the top right, enabled only once something
-/// changed. Title and description only; the status changes on the detail
-/// sheet. Closing with changes, by × or by swiping down, asks first.
+/// changed. Title, description, and status (the glass capsule under the
+/// fields, saved with the rest). Closing with changes, by × or by swiping
+/// down, asks first.
 struct TaskEditSheet: View {
     @State private var model: TaskFormModel
     @Environment(\.dismiss) private var dismiss
@@ -19,44 +20,59 @@ struct TaskEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let formError = model.formError {
-                    Section {
+            // A scroll view, not a Form: a form row (or footer) makes its
+            // whole width the status button, so taps beside it would open it.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let formError = model.formError {
                         Label(formError.localizedMessage, systemImage: "exclamationmark.circle")
                             .foregroundStyle(AppColor.danger)
                             .accessibilityIdentifier("form_error")
-                            .appListRow()
+                            .padding(.horizontal, 4)
                     }
-                }
 
-                Section {
-                    // Single line: Return would add a line break to a vertical field.
-                    TextField("e.g. Prepare project proposal", text: $model.title)
-                        .font(.title3.weight(.semibold))
-                        .focused($focusedField, equals: .title)
-                        .submitLabel(.next)
-                        .onSubmit { focusedField = .description }
-                        .accessibilityLabel("Task name")
-                        .accessibilityHint("Required")
-                        .accessibilityIdentifier("task_title")
-                        .appListRow()
-                    TextField(
-                        "Add a few details to help you get started...", text: $model.description,
-                        axis: .vertical
-                    )
-                    .lineLimit(3...10)
-                    .focused($focusedField, equals: .description)
-                    .accessibilityLabel("Description")
-                    .accessibilityHint("Optional")
-                    .accessibilityIdentifier("task_description")
-                    .appListRow()
-                } footer: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        // Single line: Return would add a line break to a vertical field.
+                        TextField("e.g. Prepare project proposal", text: $model.title)
+                            .font(.title3.weight(.semibold))
+                            .focused($focusedField, equals: .title)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .description }
+                            .accessibilityLabel("Task name")
+                            .accessibilityHint("Required")
+                            .accessibilityIdentifier("task_title")
+                            .padding(.vertical, 14)
+                        Divider().overlay(AppColor.separator)
+                        TextField(
+                            "Add a few details to help you get started...", text: $model.description,
+                            axis: .vertical
+                        )
+                        .lineLimit(3...10)
+                        .focused($focusedField, equals: .description)
+                        .accessibilityLabel("Description")
+                        .accessibilityHint("Optional")
+                        .accessibilityIdentifier("task_description")
+                        .padding(.vertical, 14)
+                    }
+                    .foregroundStyle(AppColor.ink)
+                    .padding(.horizontal, 20)
+                    .background(AppColor.surface, in: .rect(cornerRadius: 26))
+
                     VStack(alignment: .leading, spacing: 4) {
                         fieldError("title")
                         fieldError("description")
                     }
+                    .font(.footnote)
+                    .padding(.horizontal, 20)
+
+                    StatusMenuButton(status: $model.status)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Edit task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

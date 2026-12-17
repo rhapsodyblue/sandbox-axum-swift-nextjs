@@ -65,7 +65,7 @@ final class LocalizationUITests: XCTestCase {
         title.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 201) + "Translate me")
         app.buttons["task_submit"].tap()
         openTask("Translate me")
-        XCTAssertEqual(app.buttons["task_status"].value as? String, "未着手")
+        XCTAssertEqual(app.staticTexts["task_detail_status"].label, "ステータス：未着手")
         XCTAssertTrue(app.staticTexts["説明はまだありません。"].exists)
 
         // The "…" menu's label, creation date, and items.
@@ -118,21 +118,31 @@ final class LocalizationUITests: XCTestCase {
         XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
     }
 
-    /// A failed status change shows the translated alert and keeps the status.
+    /// A failed save of a new status shows the translated form error on the
+    /// edit sheet, which keeps the choice; the task keeps its status.
     func testStatusFailureIsJapanese() {
         launch(failures: ["-ui-testing-fail-update"])
         signIn()
         createTask("Stay to do")
+        app.buttons["task_more"].tap()
+        app.buttons["タスクを編集"].tap()
         let status = app.buttons["task_status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertEqual(status.label, "ステータス")
 
+        // Not 完了 (Done): ✓ reads 完了 too.
         status.tap()
-        app.buttons["完了"].firstMatch.tap()
-        let failure = app.alerts["タスクを更新できませんでした"]
-        XCTAssertTrue(failure.waitForExistence(timeout: 5))
-        XCTAssertTrue(failure.staticTexts["リクエストに失敗しました（HTTP 409）。"].exists)
-        failure.buttons.firstMatch.tap()
-        XCTAssertEqual(status.value as? String, "未着手")
+        app.buttons["進行中"].firstMatch.tap()
+        XCTAssertTrue(status.waitForValue("進行中"))
+        app.buttons["task_submit"].tap()
+        let formError = app.staticTexts["form_error"]
+        XCTAssertTrue(formError.waitForExistence(timeout: 5))
+        XCTAssertEqual(formError.label, "リクエストに失敗しました（HTTP 409）。")
+        XCTAssertEqual(status.value as? String, "進行中")
+
+        app.buttons["task_cancel"].tap()
+        app.buttons["破棄"].firstMatch.tap()
+        XCTAssertEqual(app.staticTexts["task_detail_status"].label, "ステータス：未着手")
     }
 
     /// Creates a task with the empty state's quick add and opens its sheet.

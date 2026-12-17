@@ -16,9 +16,6 @@ public final class TaskDetailModel {
     public private(set) var state: State
     public private(set) var isDeleting = false
     public var deleteError: APIError?
-    /// The status being saved by `setStatus(_:)`, shown until the API answers.
-    public private(set) var pendingStatus: TaskStatus?
-    public var statusError: APIError?
 
     private let store: TaskStore
 
@@ -41,23 +38,6 @@ public final class TaskDetailModel {
         } catch {
             // Keep showing a cached task when a refresh fails.
             if task == nil { state = .failed(error) }
-        }
-    }
-
-    /// The status to show: the one being saved, else the task's.
-    public var status: TaskStatus? { pendingStatus ?? task?.status }
-
-    /// Saves a new status at once (no form). While saving, `status` shows the
-    /// new value; when saving fails, it falls back to the stored one and
-    /// `statusError` is set.
-    public func setStatus(_ status: TaskStatus) async {
-        guard pendingStatus == nil, let task, task.status != status else { return }
-        pendingStatus = status
-        defer { pendingStatus = nil }
-        do {
-            try await store.updateTask(id: task.id, UpdateTaskRequest(status: .set(status)))
-        } catch {
-            statusError = error
         }
     }
 
