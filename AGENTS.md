@@ -228,7 +228,7 @@ Toasty (`=0.11.0`, features `postgresql`, `migration`, `jiff`) is the ORM. It is
 
 ### Differences from the iOS design system
 
-The task screens follow Todoist instead of the shared iOS design system ("iOSアプリ") where the two disagree. The user chose this for this app only (2026-12-16, a Todoist-like trial); the design system and the other iOS sandboxes (sandbox-swift, sandbox-kmp-ktor-swift-remix) keep its rules. Whether to bring any of it back into the design system is still open.
+The task screens follow Todoist instead of the shared iOS design system ("iOSアプリ") where the two disagree. The user chose this first for this app (2026-12-16, a Todoist-like trial), then had every row below written back into the design system (2026-12-17: DetailSheet, EditSheet, QuickAddSheet, the confirmationDialog popover, `.glassProminent` New task, the Lucide pencil), so the table now records where the design system came from. The other iOS sandboxes (sandbox-swift, sandbox-kmp-ktor-swift-remix) still follow its older rules.
 
 | The design system | This app | Why |
 | --- | --- | --- |
